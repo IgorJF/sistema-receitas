@@ -31,7 +31,7 @@ public class ReceitaIngrediente {
     private UnidadeMedida unidade;
 
     @Column(name = "quantidade", precision = 10, scale = 2, nullable = false)
-    private int quantidade;
+    private double quantidade;
 
     public ReceitaIngrediente(){}
 
@@ -63,10 +63,10 @@ public class ReceitaIngrediente {
         this.unidade = unidade;
     }
 
-    public int getQuantidade() { 
+    public double getQuantidade() { 
         return quantidade; 
     }
-    public void setQuantidade(int quantidade) { 
+    public void setQuantidade(double quantidade) { 
         this.quantidade = quantidade; 
     }
 } 
