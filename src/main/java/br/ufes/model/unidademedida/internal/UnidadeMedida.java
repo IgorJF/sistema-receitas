@@ -1,4 +1,4 @@
-package br.ufes.model;
+package br.ufes.model.unidademedida.internal;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,7 +10,6 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "unidade_medida")
 public class UnidadeMedida {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "idUnidade")

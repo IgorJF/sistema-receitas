@@ -1,5 +1,8 @@
-package br.ufes.model;
+package br.ufes.model.receitaingrediente.internal;
 
+import br.ufes.model.ingrediente.internal.Ingrediente;
+import br.ufes.model.receita.internal.Receita;
+import br.ufes.model.unidademedida.internal.UnidadeMedida;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -30,7 +33,7 @@ public class ReceitaIngrediente {
     @JoinColumn(name = "idUnidade", nullable = false)
     private UnidadeMedida unidade;
 
-    @Column(name = "quantidade", precision = 10, scale = 2, nullable = false)
+    @Column(name = "quantidade", nullable = false)
     private double quantidade;
 
     public ReceitaIngrediente(){}

@@ -1,5 +1,6 @@
-package br.ufes.model;
+package br.ufes.model.ingrediente.internal;
 
+import br.ufes.model.categoriaingrediente.internal.CategoriaIngrediente;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;

@@ -1,4 +1,4 @@
-package br.ufes.model;
+package br.ufes.model.tag.internal;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -1,4 +1,4 @@
-package br.ufes.model;
+package br.ufes.model.usuario.internal;
 
 import java.time.LocalDateTime;
 

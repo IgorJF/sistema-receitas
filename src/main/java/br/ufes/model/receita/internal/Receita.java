@@ -1,9 +1,13 @@
-package br.ufes.model;
+package br.ufes.model.receita.internal;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import br.ufes.model.receitaingrediente.internal.ReceitaIngrediente;
+import br.ufes.model.tag.internal.Tag;
+import br.ufes.model.tipoprato.internal.TipoPrato;
+import br.ufes.model.usuario.internal.Usuario;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

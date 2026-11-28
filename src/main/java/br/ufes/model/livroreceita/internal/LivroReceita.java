@@ -1,9 +1,11 @@
-package br.ufes.model;
+package br.ufes.model.livroreceita.internal;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import br.ufes.model.receita.internal.Receita;
+import br.ufes.model.usuario.internal.Usuario;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
