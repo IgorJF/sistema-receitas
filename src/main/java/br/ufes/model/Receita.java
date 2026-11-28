@@ -2,9 +2,7 @@ package br.ufes.model;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -71,7 +69,7 @@ public class Receita {
         joinColumns = @JoinColumn(name = "idReceita"),
         inverseJoinColumns = @JoinColumn(name = "idTag")
     )
-    private Set<Tag> tags = new HashSet<>();
+    private List<Tag> tags = new ArrayList<>();
 
     public Receita() {
     }
@@ -122,10 +120,10 @@ public class Receita {
         this.ingredientes = ingredientes; 
     }
 
-    public Set<Tag> getTags() { 
+    public List<Tag> getTags() { 
         return tags; 
     }
-    public void setTags(Set<Tag> tags) { 
+    public void setTags(List<Tag> tags) { 
         this.tags = tags; 
     }
 }
