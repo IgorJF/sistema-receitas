@@ -1,8 +1,8 @@
 package br.ufes.model;
 
 import java.time.LocalDate;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -51,7 +51,7 @@ public class LivroReceita {
         joinColumns = @JoinColumn(name = "idLivro"),
         inverseJoinColumns = @JoinColumn(name = "idReceita")
     )
-    private Set<Receita> receitas = new HashSet<>();
+    private List<Receita> receitas = new ArrayList<>();
 
     public LivroReceita() {}
 
@@ -108,10 +108,10 @@ public class LivroReceita {
         return dtCriacao; 
     }
 
-    public Set<Receita> getReceitas() { 
+    public List<Receita> getReceitas() { 
         return receitas; 
     }
-    public void setReceitas(Set<Receita> receitas) { 
+    public void setReceitas(List<Receita> receitas) { 
         this.receitas = receitas; 
     }
 }
