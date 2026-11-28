@@ -55,6 +55,12 @@ public class UsuarioServiceImpl implements IUsuarioService {
         return Optional.empty();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public UsuarioDTO atualizar(UsuarioDTO dto){
+        return null;
+    }
+
     private UsuarioDTO toDTO(Usuario usuario) {
         UsuarioDTO dto = new UsuarioDTO();
         dto.setIdUsuario(usuario.getIdUsuario());
