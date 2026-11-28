@@ -4,4 +4,4 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import br.ufes.model.CategoriaIngrediente;
 
-public interface CategoriaIngredienteRepository extends JpaRepository<CategoriaIngrediente, Long> {}
+public interface ICategoriaIngredienteRepository extends JpaRepository<CategoriaIngrediente, Long> {}
