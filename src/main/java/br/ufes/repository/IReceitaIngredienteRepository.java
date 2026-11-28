@@ -1,0 +1,9 @@
+package br.ufes.repository;
+
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+import br.ufes.model.ReceitaIngrediente;
+
+public interface IReceitaIngredienteRepository extends JpaRepository<ReceitaIngrediente, Long> {
+    List<ReceitaIngrediente> findByReceitaIdReceita(Long idReceita);
+}
