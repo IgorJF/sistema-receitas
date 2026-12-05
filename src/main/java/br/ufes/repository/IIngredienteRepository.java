@@ -11,6 +11,8 @@ import br.ufes.model.ingrediente.internal.Ingrediente;
 public interface IIngredienteRepository extends JpaRepository<Ingrediente, Long> {
     List<Ingrediente> findByDonoIdUsuario(Long idDono);
 
+    long countByCategoriaIdCategoria(Long idCategoria);
+
     @Query("SELECT i FROM Ingrediente i LEFT JOIN i.dono dono "
             + "WHERE dono.idUsuario = :idUsuario OR dono IS NULL")
     List<Ingrediente> findVisiveisParaUsuario(@Param("idUsuario") Long idUsuario);
