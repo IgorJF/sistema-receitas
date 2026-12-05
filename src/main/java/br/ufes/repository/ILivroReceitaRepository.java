@@ -8,5 +8,4 @@ import br.ufes.model.livroreceita.internal.LivroReceita;
 
 public interface ILivroReceitaRepository extends JpaRepository<LivroReceita, Long> {
     List<LivroReceita> findByDonoIdUsuario(Long idDono);
-    List<LivroReceita> findByVisibilidadeLivro(String visibilidadeLivro);
 }

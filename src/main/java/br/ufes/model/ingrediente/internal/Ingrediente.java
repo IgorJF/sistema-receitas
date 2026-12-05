@@ -1,6 +1,7 @@
 package br.ufes.model.ingrediente.internal;
 
 import br.ufes.model.categoriaingrediente.internal.CategoriaIngrediente;
+import br.ufes.model.usuario.internal.Usuario;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -24,6 +25,10 @@ public class Ingrediente {
     @JoinColumn(name = "idCategoria", nullable = false)
     private CategoriaIngrediente categoria;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "idDono")
+    private Usuario dono;
+
     @Column(name = "nomeIngrediente", length = 100, nullable = false)
     private String nomeIngrediente;
 
@@ -41,6 +46,14 @@ public class Ingrediente {
     }
     public void setCategoria(CategoriaIngrediente categoria) { 
         this.categoria = categoria; 
+    }
+
+    public Usuario getDono() {
+        return dono;
+    }
+
+    public void setDono(Usuario dono) {
+        this.dono = dono;
     }
 
     public String getNomeIngrediente() { 

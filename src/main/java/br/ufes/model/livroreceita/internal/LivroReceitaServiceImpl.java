@@ -63,22 +63,6 @@ public class LivroReceitaServiceImpl implements ILivroReceitaService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<LivroReceitaDTO> listarPublicos() {
-
-        List<LivroReceita> livros =
-                livroRepository.findByVisibilidadeLivro("PUBLICO");
-
-        List<LivroReceitaDTO> dtos = new ArrayList<>();
-
-        for (LivroReceita livro : livros) {
-            dtos.add(toDTO(livro));
-        }
-
-        return dtos;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
     public Optional<LivroReceitaDTO> buscarPorId(Long idLivro) {
 
         Optional<LivroReceita> livroOpt = livroRepository.findById(idLivro);

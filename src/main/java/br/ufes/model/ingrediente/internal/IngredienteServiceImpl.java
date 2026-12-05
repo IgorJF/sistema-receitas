@@ -10,60 +10,62 @@ import org.springframework.transaction.annotation.Transactional;
 import br.ufes.model.ingrediente.IIngredienteService;
 import br.ufes.model.ingrediente.IngredienteDTO;
 import br.ufes.model.categoriaingrediente.internal.CategoriaIngrediente;
+import br.ufes.model.usuario.internal.Usuario;
 import br.ufes.repository.ICategoriaIngredienteRepository;
 import br.ufes.repository.IIngredienteRepository;
+import br.ufes.repository.IUsuarioRepository;
 
 @Service
 public class IngredienteServiceImpl implements IIngredienteService {
 
     private final IIngredienteRepository ingredienteRepository;
     private final ICategoriaIngredienteRepository categoriaRepository;
+    private final IUsuarioRepository usuarioRepository;
 
     public IngredienteServiceImpl(
             IIngredienteRepository ingredienteRepository,
-            ICategoriaIngredienteRepository categoriaRepository) {
+            ICategoriaIngredienteRepository categoriaRepository,
+            IUsuarioRepository usuarioRepository) {
 
         this.ingredienteRepository = ingredienteRepository;
         this.categoriaRepository = categoriaRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<IngredienteDTO> listarTodos() {
+    public List<IngredienteDTO> listarDoDono(Long idDono) {
 
-        List<Ingrediente> ingredientes = ingredienteRepository.findAll();
-        List<IngredienteDTO> dtos = new ArrayList<>();
-
-        for (Ingrediente ingrediente : ingredientes) {
-            dtos.add(toDTO(ingrediente));
-        }
-
-        return dtos;
+        return toDTOs(ingredienteRepository.findByDonoIdUsuario(idDono));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<IngredienteDTO> listarPorCategoria(Long idCategoria) {
+    public List<IngredienteDTO> listarVisiveisParaUsuario(Long idUsuario) {
 
-        List<Ingrediente> ingredientes =
-                ingredienteRepository.findByCategoriaIdCategoria(idCategoria);
-        List<IngredienteDTO> dtos = new ArrayList<>();
-
-        for (Ingrediente ingrediente : ingredientes) {
-            dtos.add(toDTO(ingrediente));
-        }
-
-        return dtos;
+        return toDTOs(ingredienteRepository.findVisiveisParaUsuario(idUsuario));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<IngredienteDTO> buscarPorId(Long idIngrediente) {
+    public List<IngredienteDTO> listarVisiveisPorCategoria(
+            Long idCategoria,
+            Long idUsuario) {
+
+        return toDTOs(
+                ingredienteRepository.findVisiveisPorCategoria(idCategoria, idUsuario));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<IngredienteDTO> buscarDoDono(Long idIngrediente, Long idDono) {
 
         Optional<Ingrediente> ingredienteOpt =
                 ingredienteRepository.findById(idIngrediente);
 
-        if (ingredienteOpt.isPresent()) {
+        if (ingredienteOpt.isPresent()
+                && ingredienteOpt.get().getDono() != null
+                && idDono.equals(ingredienteOpt.get().getDono().getIdUsuario())) {
             return Optional.of(toDTO(ingredienteOpt.get()));
         }
 
@@ -72,7 +74,7 @@ public class IngredienteServiceImpl implements IIngredienteService {
 
     @Override
     @Transactional
-    public IngredienteDTO salvar(IngredienteDTO dto) {
+    public IngredienteDTO salvar(IngredienteDTO dto, Long idDono) {
 
         Optional<CategoriaIngrediente> categoriaOpt =
                 categoriaRepository.findById(dto.getIdCategoria());
@@ -81,8 +83,12 @@ public class IngredienteServiceImpl implements IIngredienteService {
             throw new IllegalArgumentException("Categoria não encontrada.");
         }
 
+        Usuario dono = usuarioRepository.findById(idDono)
+                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado."));
+
         Ingrediente ingrediente = new Ingrediente();
         ingrediente.setCategoria(categoriaOpt.get());
+        ingrediente.setDono(dono);
         ingrediente.setNomeIngrediente(dto.getNomeIngrediente());
 
         Ingrediente salvo = ingredienteRepository.save(ingrediente);
@@ -92,14 +98,9 @@ public class IngredienteServiceImpl implements IIngredienteService {
 
     @Override
     @Transactional
-    public IngredienteDTO atualizar(IngredienteDTO dto) {
+    public IngredienteDTO atualizar(IngredienteDTO dto, Long idDono) {
 
-        Optional<Ingrediente> ingredienteOpt =
-                ingredienteRepository.findById(dto.getIdIngrediente());
-
-        if (ingredienteOpt.isEmpty()) {
-            throw new IllegalArgumentException("Ingrediente não encontrado.");
-        }
+        Ingrediente ingrediente = ingredienteDoDono(dto.getIdIngrediente(), idDono);
 
         Optional<CategoriaIngrediente> categoriaOpt =
                 categoriaRepository.findById(dto.getIdCategoria());
@@ -108,7 +109,6 @@ public class IngredienteServiceImpl implements IIngredienteService {
             throw new IllegalArgumentException("Categoria não encontrada.");
         }
 
-        Ingrediente ingrediente = ingredienteOpt.get();
         ingrediente.setCategoria(categoriaOpt.get());
         ingrediente.setNomeIngrediente(dto.getNomeIngrediente());
 
@@ -119,16 +119,25 @@ public class IngredienteServiceImpl implements IIngredienteService {
 
     @Override
     @Transactional
-    public void excluir(Long idIngrediente) {
+    public void excluir(Long idIngrediente, Long idDono) {
+        Ingrediente ingrediente = ingredienteDoDono(idIngrediente, idDono);
+        ingredienteRepository.delete(ingrediente);
+    }
 
-        Optional<Ingrediente> ingredienteOpt =
-                ingredienteRepository.findById(idIngrediente);
+    private Ingrediente ingredienteDoDono(Long idIngrediente, Long idDono) {
+        return ingredienteRepository.findById(idIngrediente)
+                .filter(ingrediente -> ingrediente.getDono() != null
+                        && idDono.equals(ingrediente.getDono().getIdUsuario()))
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Ingrediente não encontrado ou não pertence ao usuário."));
+    }
 
-        if (ingredienteOpt.isEmpty()) {
-            throw new IllegalArgumentException("Ingrediente não encontrado.");
+    private List<IngredienteDTO> toDTOs(List<Ingrediente> ingredientes) {
+        List<IngredienteDTO> dtos = new ArrayList<>();
+        for (Ingrediente ingrediente : ingredientes) {
+            dtos.add(toDTO(ingrediente));
         }
-
-        ingredienteRepository.delete(ingredienteOpt.get());
+        return dtos;
     }
 
     private IngredienteDTO toDTO(Ingrediente ingrediente) {
@@ -137,6 +146,9 @@ public class IngredienteServiceImpl implements IIngredienteService {
 
         dto.setIdIngrediente(ingrediente.getIdIngrediente());
         dto.setIdCategoria(ingrediente.getCategoria().getIdCategoria());
+        dto.setIdDono(ingrediente.getDono() == null
+                ? null
+                : ingrediente.getDono().getIdUsuario());
         dto.setNomeIngrediente(ingrediente.getNomeIngrediente());
 
         return dto;

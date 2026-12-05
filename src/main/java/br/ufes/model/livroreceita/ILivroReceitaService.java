@@ -6,7 +6,6 @@ import java.util.Optional;
 public interface ILivroReceitaService {
     List<LivroReceitaDTO> listarTodos();
     List<LivroReceitaDTO> listarPorDono(Long idDono);
-    List<LivroReceitaDTO> listarPublicos();
     Optional<LivroReceitaDTO> buscarPorId(Long idLivro);
     LivroReceitaDTO salvar(LivroReceitaDTO dto);
     LivroReceitaDTO atualizar(LivroReceitaDTO dto);

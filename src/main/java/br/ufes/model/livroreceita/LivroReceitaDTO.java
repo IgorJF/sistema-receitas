@@ -9,7 +9,6 @@ public class LivroReceitaDTO {
     private String nomeLivro;
     private String descricaoLivro;
     private String urlCapa;
-    private String visibilidadeLivro;
     private LocalDate dtCriacao;
     private List<Long> receitaIds;
 
@@ -51,14 +50,6 @@ public class LivroReceitaDTO {
 
     public void setUrlCapa(String urlCapa) {
         this.urlCapa = urlCapa;
-    }
-
-    public String getVisibilidadeLivro() {
-        return visibilidadeLivro;
-    }
-
-    public void setVisibilidadeLivro(String visibilidadeLivro) {
-        this.visibilidadeLivro = visibilidadeLivro;
     }
 
     public LocalDate getDtCriacao() {

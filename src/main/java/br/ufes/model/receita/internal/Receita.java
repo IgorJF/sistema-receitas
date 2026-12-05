@@ -58,9 +58,6 @@ public class Receita {
     @Column(name = "urlImagem", length = 255)
     private String urlImagem;
 
-    @Column(name = "visibilidadeReceita", length = 10, nullable = false)
-    private String visibilidadeReceita;
-
     @Column(name = "dtCriacao", nullable = false, updatable = false)
     private LocalDateTime dtCriacao;
 
@@ -145,13 +142,6 @@ public class Receita {
     }
     public void setUrlImagem(String urlImagem) { 
         this.urlImagem = urlImagem;
-    }
-
-    public String getVisibilidadeReceita() { 
-        return visibilidadeReceita; 
-    }
-    public void setVisibilidadeReceita(String visibilidadeReceita) { 
-        this.visibilidadeReceita = visibilidadeReceita; 
     }
 
     public LocalDateTime getDtCriacao() { 

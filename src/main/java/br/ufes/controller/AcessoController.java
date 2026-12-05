@@ -14,7 +14,6 @@ import br.ufes.model.livroreceita.ILivroReceitaService;
 import br.ufes.model.receita.IReceitaService;
 import br.ufes.model.usuario.IUsuarioService;
 import br.ufes.model.usuario.UsuarioDTO;
-
 import jakarta.servlet.http.HttpSession;
 
 @Controller
@@ -92,7 +91,9 @@ public class AcessoController {
         model.addAttribute("usuario", logado);
         model.addAttribute("livros", livroService.listarPorDono(logado.getIdUsuario()));
         model.addAttribute("receitas", receitaService.listarPorAutor(logado.getIdUsuario()));
-        model.addAttribute("ingredientes", ingredienteService.listarTodos());
+        model.addAttribute(
+                "ingredientes",
+                ingredienteService.listarDoDono(logado.getIdUsuario()));
         return "home";
     }
 }

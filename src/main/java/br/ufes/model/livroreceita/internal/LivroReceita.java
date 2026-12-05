@@ -41,9 +41,6 @@ public class LivroReceita {
     @Column(name = "urlCapa", length = 255)
     private String urlCapa;
 
-    @Column(name = "visibilidadeLivro", length = 10, nullable = false)
-    private String visibilidadeLivro;
-
     @Column(name = "dtCriacao", nullable = false, updatable = false)
     private LocalDate dtCriacao;
 
@@ -97,13 +94,6 @@ public class LivroReceita {
     }
     public void setUrlCapa(String urlCapa) { 
         this.urlCapa = urlCapa; 
-    }
-
-    public String getVisibilidadeLivro() { 
-        return visibilidadeLivro; 
-    }
-    public void setVisibilidadeLivro(String visibilidadeLivro) { 
-        this.visibilidadeLivro = visibilidadeLivro; 
     }
 
     public LocalDate getDtCriacao() { 

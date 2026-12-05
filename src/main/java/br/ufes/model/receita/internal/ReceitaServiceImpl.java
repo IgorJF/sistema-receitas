@@ -71,22 +71,6 @@ public class ReceitaServiceImpl implements IReceitaService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ReceitaDTO> listarPublicas() {
-
-        List<Receita> receitas =
-                receitaRepository.findByVisibilidadeReceita("PUBLICO");
-
-        List<ReceitaDTO> listaDTO = new ArrayList<>();
-
-        for (Receita receita : receitas) {
-            listaDTO.add(toDTO(receita));
-        }
-
-        return listaDTO;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
     public Optional<ReceitaDTO> buscarPorId(Long idReceita) {
 
         Optional<Receita> receitaOpt = receitaRepository.findById(idReceita);

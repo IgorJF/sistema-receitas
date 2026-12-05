@@ -4,10 +4,11 @@ import java.util.List;
 import java.util.Optional;
 
 public interface IIngredienteService {
-    List<IngredienteDTO> listarTodos();
-    List<IngredienteDTO> listarPorCategoria(Long idCategoria);
-    Optional<IngredienteDTO> buscarPorId(Long idIngrediente);
-    IngredienteDTO salvar(IngredienteDTO dto);
-    IngredienteDTO atualizar(IngredienteDTO dto);
-    void excluir(Long idIngrediente);
+    List<IngredienteDTO> listarDoDono(Long idDono);
+    List<IngredienteDTO> listarVisiveisParaUsuario(Long idUsuario);
+    List<IngredienteDTO> listarVisiveisPorCategoria(Long idCategoria, Long idUsuario);
+    Optional<IngredienteDTO> buscarDoDono(Long idIngrediente, Long idDono);
+    IngredienteDTO salvar(IngredienteDTO dto, Long idDono);
+    IngredienteDTO atualizar(IngredienteDTO dto, Long idDono);
+    void excluir(Long idIngrediente, Long idDono);
 }

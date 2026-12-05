@@ -15,7 +15,6 @@ public class ReceitaDTO {
     private Integer rendimentoQtd;
     private String rendimentoUnidade;
     private String urlImagem;
-    private String visibilidadeReceita;
     private LocalDateTime dtCriacao;
     private List<ReceitaIngredienteDTO> ingredientes;
     private List<Long> tagIds;
@@ -90,14 +89,6 @@ public class ReceitaDTO {
 
     public void setUrlImagem(String urlImagem) {
         this.urlImagem = urlImagem;
-    }
-
-    public String getVisibilidadeReceita() {
-        return visibilidadeReceita;
-    }
-
-    public void setVisibilidadeReceita(String visibilidadeReceita) {
-        this.visibilidadeReceita = visibilidadeReceita;
     }
 
     public LocalDateTime getDtCriacao() {

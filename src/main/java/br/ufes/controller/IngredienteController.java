@@ -38,8 +38,9 @@ public class IngredienteController {
         }
 
         List<IngredienteDTO> ingredientes = idCategoria == null
-                ? ingredienteService.listarTodos()
-                : ingredienteService.listarPorCategoria(idCategoria);
+                ? ingredienteService.listarVisiveisParaUsuario(logado.getIdUsuario())
+                : ingredienteService.listarVisiveisPorCategoria(
+                        idCategoria, logado.getIdUsuario());
 
         model.addAttribute("usuario", logado);
         model.addAttribute("ingredientes", ingredientes);
@@ -75,7 +76,7 @@ public class IngredienteController {
         }
 
         try {
-            ingredienteService.salvar(dto);
+            ingredienteService.salvar(dto, logado.getIdUsuario());
 
             redirectAttributes.addFlashAttribute(
                     "sucesso", "Ingrediente cadastrado com sucesso!");
@@ -103,7 +104,7 @@ public class IngredienteController {
             return "redirect:/login";
         }
 
-        return ingredienteService.buscarPorId(id)
+        return ingredienteService.buscarDoDono(id, logado.getIdUsuario())
                 .map(ingrediente -> {
                     model.addAttribute("usuario", logado);
                     model.addAttribute("ingrediente", ingrediente);
@@ -129,7 +130,7 @@ public class IngredienteController {
         }
 
         try {
-            ingredienteService.atualizar(dto);
+            ingredienteService.atualizar(dto, logado.getIdUsuario());
 
             redirectAttributes.addFlashAttribute(
                     "sucesso", "Ingrediente atualizado com sucesso!");
@@ -157,7 +158,7 @@ public class IngredienteController {
         }
 
         try {
-            ingredienteService.excluir(id);
+            ingredienteService.excluir(id, logado.getIdUsuario());
 
             redirectAttributes.addFlashAttribute(
                     "sucesso", "Ingrediente excluído com sucesso!");
