@@ -75,8 +75,7 @@ public class Receita {
     )
     private List<Tag> tags = new ArrayList<>();
 
-    public Receita() {
-    }
+    public Receita() {}
 
     @PrePersist
     protected void onCreate() {
@@ -85,37 +84,79 @@ public class Receita {
         }
     }
 
-    public Long getIdReceita() { return idReceita; }
-    public void setIdReceita(Long idReceita) { this.idReceita = idReceita; }
+    public Long getIdReceita() { 
+        return idReceita; 
+    }
+    public void setIdReceita(Long idReceita) { 
+        this.idReceita = idReceita; 
+    }
 
-    public Usuario getAutor() { return autor; }
-    public void setAutor(Usuario autor) { this.autor = autor; }
+    public Usuario getAutor() { 
+        return autor; 
+    }
+    public void setAutor(Usuario autor) { 
+        this.autor = autor; 
+    }
 
-    public TipoPrato getTipoPrato() { return tipoPrato; }
-    public void setTipoPrato(TipoPrato tipoPrato) { this.tipoPrato = tipoPrato; }
+    public TipoPrato getTipoPrato() { 
+        return tipoPrato; 
+    }
+    public void setTipoPrato(TipoPrato tipoPrato) { 
+        this.tipoPrato = tipoPrato; 
+    }
 
-    public String getTituloReceita() { return tituloReceita; }
-    public void setTituloReceita(String tituloReceita) { this.tituloReceita = tituloReceita; }
+    public String getTituloReceita() { 
+        return tituloReceita; 
+    }
+    public void setTituloReceita(String tituloReceita) { 
+        this.tituloReceita = tituloReceita; 
+    }
 
-    public String getDescricaoReceita() { return descricaoReceita; }
-    public void setDescricaoReceita(String descricaoReceita) { this.descricaoReceita = descricaoReceita; }
+    public String getDescricaoReceita() { 
+        return descricaoReceita; 
+    }
+    public void setDescricaoReceita(String descricaoReceita) { 
+        this.descricaoReceita = descricaoReceita; 
+    }
 
-    public Integer getTempoPreparoMin() { return tempoPreparoMin; }
-    public void setTempoPreparoMin(Integer tempoPreparoMin) { this.tempoPreparoMin = tempoPreparoMin; }
+    public Integer getTempoPreparoMin() { 
+        return tempoPreparoMin; 
+    }
+    public void setTempoPreparoMin(Integer tempoPreparoMin) { 
+        this.tempoPreparoMin = tempoPreparoMin; 
+    }
 
-    public Integer getRendimentoQtd() { return rendimentoQtd; }
-    public void setRendimentoQtd(Integer rendimentoQtd) { this.rendimentoQtd = rendimentoQtd; }
+    public Integer getRendimentoQtd() { 
+        return rendimentoQtd; 
+    }
+    public void setRendimentoQtd(Integer rendimentoQtd) { 
+        this.rendimentoQtd = rendimentoQtd; 
+    }
 
-    public String getRendimentoUnidade() { return rendimentoUnidade; }
-    public void setRendimentoUnidade(String rendimentoUnidade) { this.rendimentoUnidade = rendimentoUnidade; }
+    public String getRendimentoUnidade() { 
+        return rendimentoUnidade; 
+    }
+    public void setRendimentoUnidade(String rendimentoUnidade) { 
+        this.rendimentoUnidade = rendimentoUnidade; 
+    }
 
-    public String getUrlImagem() { return urlImagem; }
-    public void setUrlImagem(String urlImagem) { this.urlImagem = urlImagem; }
+    public String getUrlImagem() { 
+        return urlImagem; 
+    }
+    public void setUrlImagem(String urlImagem) { 
+        this.urlImagem = urlImagem;
+    }
 
-    public String getVisibilidadeReceita() { return visibilidadeReceita; }
-    public void setVisibilidadeReceita(String visibilidadeReceita) { this.visibilidadeReceita = visibilidadeReceita; }
+    public String getVisibilidadeReceita() { 
+        return visibilidadeReceita; 
+    }
+    public void setVisibilidadeReceita(String visibilidadeReceita) { 
+        this.visibilidadeReceita = visibilidadeReceita; 
+    }
 
-    public LocalDateTime getDtCriacao() { return dtCriacao; }
+    public LocalDateTime getDtCriacao() { 
+        return dtCriacao; 
+    }
 
     public List<ReceitaIngrediente> getIngredientes() { 
         return ingredientes; 
