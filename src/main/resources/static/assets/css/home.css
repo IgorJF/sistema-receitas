@@ -292,6 +292,19 @@
      line-height: 1.7;
  }
 
+ .tabela-ingredientes th {
+     font-size: 12px;
+     font-weight: 600;
+     text-transform: uppercase;
+     color: #858c95;
+     background: #fafbfc;
+     padding: 12px 20px;
+ }
+
+ .tabela-ingredientes td {
+     padding: 12px 20px;
+ }
+
  @media (max-width: 768px) {
      .sidebar {
          position: relative;

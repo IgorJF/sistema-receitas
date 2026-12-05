@@ -13,6 +13,7 @@ import br.ufes.model.categoriaingrediente.internal.CategoriaIngrediente;
 import br.ufes.model.usuario.internal.Usuario;
 import br.ufes.repository.ICategoriaIngredienteRepository;
 import br.ufes.repository.IIngredienteRepository;
+import br.ufes.repository.IReceitaIngredienteRepository;
 import br.ufes.repository.IUsuarioRepository;
 
 @Service
@@ -21,15 +22,18 @@ public class IngredienteServiceImpl implements IIngredienteService {
     private final IIngredienteRepository ingredienteRepository;
     private final ICategoriaIngredienteRepository categoriaRepository;
     private final IUsuarioRepository usuarioRepository;
+    private final IReceitaIngredienteRepository receitaIngredienteRepository;
 
     public IngredienteServiceImpl(
             IIngredienteRepository ingredienteRepository,
             ICategoriaIngredienteRepository categoriaRepository,
-            IUsuarioRepository usuarioRepository) {
+            IUsuarioRepository usuarioRepository,
+            IReceitaIngredienteRepository receitaIngredienteRepository) {
 
         this.ingredienteRepository = ingredienteRepository;
         this.categoriaRepository = categoriaRepository;
         this.usuarioRepository = usuarioRepository;
+        this.receitaIngredienteRepository = receitaIngredienteRepository;
     }
 
     @Override
@@ -76,6 +80,8 @@ public class IngredienteServiceImpl implements IIngredienteService {
     @Transactional
     public IngredienteDTO salvar(IngredienteDTO dto, Long idDono) {
 
+        validar(dto, idDono);
+
         Optional<CategoriaIngrediente> categoriaOpt =
                 categoriaRepository.findById(dto.getIdCategoria());
 
@@ -89,7 +95,7 @@ public class IngredienteServiceImpl implements IIngredienteService {
         Ingrediente ingrediente = new Ingrediente();
         ingrediente.setCategoria(categoriaOpt.get());
         ingrediente.setDono(dono);
-        ingrediente.setNomeIngrediente(dto.getNomeIngrediente());
+        ingrediente.setNomeIngrediente(dto.getNomeIngrediente().trim());
 
         Ingrediente salvo = ingredienteRepository.save(ingrediente);
 
@@ -102,6 +108,8 @@ public class IngredienteServiceImpl implements IIngredienteService {
 
         Ingrediente ingrediente = ingredienteDoDono(dto.getIdIngrediente(), idDono);
 
+        validar(dto, idDono);
+
         Optional<CategoriaIngrediente> categoriaOpt =
                 categoriaRepository.findById(dto.getIdCategoria());
 
@@ -110,7 +118,7 @@ public class IngredienteServiceImpl implements IIngredienteService {
         }
 
         ingrediente.setCategoria(categoriaOpt.get());
-        ingrediente.setNomeIngrediente(dto.getNomeIngrediente());
+        ingrediente.setNomeIngrediente(dto.getNomeIngrediente().trim());
 
         Ingrediente atualizado = ingredienteRepository.save(ingrediente);
 
@@ -121,7 +129,51 @@ public class IngredienteServiceImpl implements IIngredienteService {
     @Transactional
     public void excluir(Long idIngrediente, Long idDono) {
         Ingrediente ingrediente = ingredienteDoDono(idIngrediente, idDono);
+
+        long qtdReceitas =
+                receitaIngredienteRepository.countByIngredienteIdIngrediente(idIngrediente);
+
+        if (qtdReceitas > 0) {
+            throw new IllegalArgumentException(
+                    "Não é possível excluir este ingrediente: ele é usado em "
+                    + qtdReceitas + " receita(s).");
+        }
+
         ingredienteRepository.delete(ingrediente);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long contarUsoEmReceitas(Long idIngrediente) {
+
+        return receitaIngredienteRepository.countByIngredienteIdIngrediente(idIngrediente);
+    }
+
+    private void validar(IngredienteDTO dto, Long idDono) {
+
+        if (dto.getNomeIngrediente() == null || dto.getNomeIngrediente().isBlank()) {
+            throw new IllegalArgumentException("O nome do ingrediente é obrigatório.");
+        }
+
+        if (dto.getNomeIngrediente().trim().length() > 100) {
+            throw new IllegalArgumentException(
+                    "O nome do ingrediente deve ter no máximo 100 caracteres.");
+        }
+
+        if (dto.getIdCategoria() == null) {
+            throw new IllegalArgumentException("Selecione a categoria do ingrediente.");
+        }
+
+        for (Ingrediente existente : ingredienteRepository.findVisiveisPorNome(
+                dto.getNomeIngrediente().trim(), idDono)) {
+
+            if (!existente.getIdIngrediente().equals(dto.getIdIngrediente())) {
+                throw new IllegalArgumentException(
+                        existente.getDono() == null
+                                ? "Já existe um ingrediente padrão do sistema com este nome."
+                                : "Você já possui um ingrediente com este nome.");
+            }
+        }
     }
 
     private Ingrediente ingredienteDoDono(Long idIngrediente, Long idDono) {

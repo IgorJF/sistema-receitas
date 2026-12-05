@@ -1,6 +1,8 @@
 package br.ufes.controller;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -11,6 +13,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import br.ufes.model.categoriaingrediente.CategoriaIngredienteDTO;
+import br.ufes.model.categoriaingrediente.ICategoriaIngredienteService;
 import br.ufes.model.ingrediente.IIngredienteService;
 import br.ufes.model.ingrediente.IngredienteDTO;
 import br.ufes.model.usuario.UsuarioDTO;
@@ -20,9 +24,14 @@ import jakarta.servlet.http.HttpSession;
 public class IngredienteController {
 
     private final IIngredienteService ingredienteService;
+    private final ICategoriaIngredienteService categoriaService;
 
-    public IngredienteController(IIngredienteService ingredienteService) {
+    public IngredienteController(
+            IIngredienteService ingredienteService,
+            ICategoriaIngredienteService categoriaService) {
+
         this.ingredienteService = ingredienteService;
+        this.categoriaService = categoriaService;
     }
 
     @GetMapping("/ingredientes")
@@ -42,8 +51,38 @@ public class IngredienteController {
                 : ingredienteService.listarVisiveisPorCategoria(
                         idCategoria, logado.getIdUsuario());
 
+        ingredientes.sort((a, b) ->
+                a.getNomeIngrediente().compareToIgnoreCase(b.getNomeIngrediente()));
+
+        List<CategoriaIngredienteDTO> categorias = categoriaService.listarTodos();
+
+        Map<Long, String> nomesCategoria = new HashMap<>();
+
+        for (CategoriaIngredienteDTO categoria : categorias) {
+            nomesCategoria.put(categoria.getIdCategoria(), categoria.getNomeCategoria());
+        }
+
+        // Quantidade de receitas que usam cada ingrediente do usuário (para os avisos de exclusão)
+        Map<Long, Long> usoEmReceitas = new HashMap<>();
+        int qtdMeus = 0;
+
+        for (IngredienteDTO ingrediente : ingredientes) {
+            if (logado.getIdUsuario().equals(ingrediente.getIdDono())) {
+                usoEmReceitas.put(
+                        ingrediente.getIdIngrediente(),
+                        ingredienteService.contarUsoEmReceitas(ingrediente.getIdIngrediente()));
+                qtdMeus++;
+            }
+        }
+
         model.addAttribute("usuario", logado);
         model.addAttribute("ingredientes", ingredientes);
+        model.addAttribute("categorias", categorias);
+        model.addAttribute("nomesCategoria", nomesCategoria);
+        model.addAttribute("usoEmReceitas", usoEmReceitas);
+        model.addAttribute("qtdMeus", qtdMeus);
+        model.addAttribute("qtdSistema", ingredientes.size() - qtdMeus);
+        model.addAttribute("idCategoriaSelecionada", idCategoria);
 
         return "ingredientes/lista";
     }
@@ -58,7 +97,13 @@ public class IngredienteController {
         }
 
         model.addAttribute("usuario", logado);
-        model.addAttribute("ingrediente", new IngredienteDTO());
+
+        // Mantém os dados digitados quando o cadastro anterior deu erro
+        if (!model.containsAttribute("ingrediente")) {
+            model.addAttribute("ingrediente", new IngredienteDTO());
+        }
+
+        model.addAttribute("categorias", categoriaService.listarTodos());
 
         return "ingredientes/formulario";
     }
@@ -86,6 +131,7 @@ public class IngredienteController {
         } catch (IllegalArgumentException e) {
 
             redirectAttributes.addFlashAttribute("erro", e.getMessage());
+            redirectAttributes.addFlashAttribute("ingrediente", dto);
 
             return "redirect:/ingredientes/novo";
         }
@@ -107,12 +153,17 @@ public class IngredienteController {
         return ingredienteService.buscarDoDono(id, logado.getIdUsuario())
                 .map(ingrediente -> {
                     model.addAttribute("usuario", logado);
-                    model.addAttribute("ingrediente", ingrediente);
+
+                    if (!model.containsAttribute("ingrediente")) {
+                        model.addAttribute("ingrediente", ingrediente);
+                    }
+
+                    model.addAttribute("categorias", categoriaService.listarTodos());
                     return "ingredientes/formulario";
                 })
                 .orElseGet(() -> {
                     redirectAttributes.addFlashAttribute(
-                            "erro", "Ingrediente não encontrado.");
+                            "erro", "Ingrediente não encontrado ou é um ingrediente padrão do sistema.");
                     return "redirect:/ingredientes";
                 });
     }
@@ -141,7 +192,13 @@ public class IngredienteController {
 
             redirectAttributes.addFlashAttribute("erro", e.getMessage());
 
-            return "redirect:/ingredientes";
+            if (dto.getIdIngrediente() == null) {
+                return "redirect:/ingredientes";
+            }
+
+            redirectAttributes.addFlashAttribute("ingrediente", dto);
+
+            return "redirect:/ingredientes/editar/" + dto.getIdIngrediente();
         }
     }
 
