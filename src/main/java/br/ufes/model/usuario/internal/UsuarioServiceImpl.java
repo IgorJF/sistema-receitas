@@ -1,8 +1,11 @@
 package br.ufes.model.usuario.internal;
 
 import java.util.Optional;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import br.ufes.model.usuario.IUsuarioService;
 import br.ufes.model.usuario.UsuarioDTO;
 import br.ufes.repository.IUsuarioRepository;
@@ -10,9 +13,11 @@ import br.ufes.repository.IUsuarioRepository;
 @Service
 public class UsuarioServiceImpl implements IUsuarioService {
     private final IUsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UsuarioServiceImpl(IUsuarioRepository usuarioRepository) {
+    public UsuarioServiceImpl(IUsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -25,7 +30,7 @@ public class UsuarioServiceImpl implements IUsuarioService {
         Usuario usuario = new Usuario();
         usuario.setNomeUsuario(dto.getNomeUsuario());
         usuario.setEmailUsuario(dto.getEmailUsuario());
-        usuario.setSenhaUsuario(dto.getSenhaUsuario());
+        usuario.setSenhaUsuario(passwordEncoder.encode(dto.getSenhaUsuario()));
         usuario.setUrlAvatar(dto.getUrlAvatar());
 
         Usuario salvo = usuarioRepository.save(usuario);
@@ -38,7 +43,7 @@ public class UsuarioServiceImpl implements IUsuarioService {
         Optional<Usuario> usuarioOpt = usuarioRepository.findByEmailUsuario(emailUsuario);
         if (usuarioOpt.isPresent()) {
             Usuario usuario = usuarioOpt.get();
-            if (usuario.getSenhaUsuario().equals(senhaUsuario)) {
+            if (passwordEncoder.matches(senhaUsuario, usuario.getSenhaUsuario())) {
                 return Optional.of(toDTO(usuario));
             }
         }
@@ -57,7 +62,7 @@ public class UsuarioServiceImpl implements IUsuarioService {
 
     @Override
     @Transactional(readOnly = true)
-    public UsuarioDTO atualizar(UsuarioDTO dto){
+    public UsuarioDTO atualizar(UsuarioDTO dto) {
         return null;
     }
 
