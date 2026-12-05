@@ -129,15 +129,14 @@
         </div>
 
         <div class="col-md-6 col-xl-3">
-            <div class="stat-card cadastro-card cadastro-em-breve">
-                <div class="stat-icon"><i class="bi bi-rulers"></i></div>
-                <div class="stat-number" th:text="${qtdUnidades}">0</div>
-                <div class="fw-semibold">
-                    Unidades de medida
-                    <span class="badge text-bg-light border ms-1">Em breve</span>
+            <a th:href="@{/unidades}" class="text-decoration-none text-dark">
+                <div class="stat-card cadastro-card">
+                    <div class="stat-icon"><i class="bi bi-rulers"></i></div>
+                    <div class="stat-number" th:text="${qtdUnidades}">0</div>
+                    <div class="fw-semibold">Unidades de medida</div>
+                    <div class="stat-label">Usadas nas quantidades (ex.: g, xícara, colher)</div>
                 </div>
-                <div class="stat-label">Usadas nas quantidades (ex.: g, xícara, colher)</div>
-            </div>
+            </a>
         </div>
 
     </div>

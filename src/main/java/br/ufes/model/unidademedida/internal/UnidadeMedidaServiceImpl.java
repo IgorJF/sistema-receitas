@@ -115,6 +115,13 @@ public class UnidadeMedidaServiceImpl implements IUnidadeMedidaService {
         unidadeRepository.delete(unidadeOpt.get());
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public long contarUso(Long idUnidade) {
+
+        return receitaIngredienteRepository.countByUnidadeIdUnidade(idUnidade);
+    }
+
     private void validar(UnidadeMedidaDTO dto) {
 
         if (dto.getNomeUnidade() == null || dto.getNomeUnidade().isBlank()) {

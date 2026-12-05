@@ -9,4 +9,5 @@ public interface IUnidadeMedidaService {
     UnidadeMedidaDTO salvar(UnidadeMedidaDTO dto);
     UnidadeMedidaDTO atualizar(UnidadeMedidaDTO dto);
     void excluir(Long idUnidade);
+    long contarUso(Long idUnidade);
 }
