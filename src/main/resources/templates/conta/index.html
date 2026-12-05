@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha conta - Acervo Culinário</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" th:href="@{/assets/css/home.css}">
+</head>
+
+<body>
+
+<!-- MENU LATERAL -->
+<aside class="sidebar">
+
+    <div class="brand">
+        <i class="bi bi-journal-richtext text-success"></i>
+        Acervo Culinário
+    </div>
+
+    <nav>
+        <a th:href="@{/home}">
+            <i class="bi bi-house"></i>
+            Início
+        </a>
+
+        <a th:href="@{/livros}">
+            <i class="bi bi-book"></i>
+            Livros de Receitas
+        </a>
+
+        <a th:href="@{/receitas}">
+            <i class="bi bi-journal-text"></i>
+            Receitas
+        </a>
+
+        <a th:href="@{/ingredientes}">
+            <i class="bi bi-basket"></i>
+            Ingredientes
+        </a>
+
+        <a th:href="@{/cadastros}">
+            <i class="bi bi-sliders"></i>
+            Cadastros
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a th:href="@{/conta}" class="conta-link active d-flex align-items-center gap-2 mb-3">
+            <img th:if="${usuario.urlAvatar != null and !#strings.isEmpty(usuario.urlAvatar)}"
+                 th:src="${usuario.urlAvatar}"
+                 class="avatar avatar-sm"
+                 alt="Avatar">
+            <div th:unless="${usuario.urlAvatar != null and !#strings.isEmpty(usuario.urlAvatar)}"
+                 class="avatar avatar-sm avatar-inicial"
+                 th:text="${#strings.toUpperCase(#strings.substring(usuario.nomeUsuario, 0, 1))}">
+                U
+            </div>
+            <div>
+                <div class="fw-semibold small"
+                     th:text="${usuario.nomeUsuario}">
+                    Usuário
+                </div>
+                <div class="text-secondary" style="font-size: 11px;">
+                    Minha conta
+                </div>
+            </div>
+        </a>
+
+        <a th:href="@{/logout}">
+            <i class="bi bi-box-arrow-left"></i>
+            Sair
+        </a>
+    </div>
+
+</aside>
+
+
+<!-- CONTEÚDO PRINCIPAL -->
+<main class="main-content">
+
+    <div class="mb-4">
+        <h2 class="page-title mb-1">Minha conta</h2>
+        <small class="text-secondary">Altere a sua foto de perfil</small>
+    </div>
+
+
+    <!-- MENSAGENS -->
+    <div th:if="${sucesso}"
+         class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i>
+        <span th:text="${sucesso}">Sucesso</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${erro}"
+         class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle"></i>
+        <span th:text="${erro}">Erro</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+
+    <div class="row g-4">
+
+        <!-- DADOS E FOTO ATUAL -->
+        <div class="col-lg-4">
+            <div class="form-card text-center">
+
+                <div class="avatar-perfil mx-auto mb-3">
+                    <img th:if="${usuario.urlAvatar != null and !#strings.isEmpty(usuario.urlAvatar)}"
+                         th:src="${usuario.urlAvatar}"
+                         id="fotoAtual"
+                         alt="Foto de perfil">
+                    <span th:unless="${usuario.urlAvatar != null and !#strings.isEmpty(usuario.urlAvatar)}"
+                          th:text="${#strings.toUpperCase(#strings.substring(usuario.nomeUsuario, 0, 1))}">
+                        U
+                    </span>
+                </div>
+
+                <h5 class="fw-semibold mb-0" th:text="${usuario.nomeUsuario}">Usuário</h5>
+                <div class="text-secondary small mb-1" th:text="${usuario.emailUsuario}">email</div>
+                <div class="text-secondary small mb-3" th:if="${usuario.dtCadastro != null}">
+                    Membro desde
+                    <span th:text="${#temporals.format(usuario.dtCadastro, 'dd/MM/yyyy')}">01/01/2026</span>
+                </div>
+
+                <button type="button"
+                        class="btn btn-outline-danger btn-sm"
+                        th:if="${usuario.urlAvatar != null and !#strings.isEmpty(usuario.urlAvatar)}"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalRemoverFoto">
+                    <i class="bi bi-trash"></i>
+                    Remover foto
+                </button>
+
+                <small class="text-secondary d-block"
+                       th:unless="${usuario.urlAvatar != null and !#strings.isEmpty(usuario.urlAvatar)}">
+                    Sem foto: aparece a inicial do seu nome.
+                </small>
+            </div>
+        </div>
+
+
+        <!-- TROCAR FOTO -->
+        <div class="col-lg-8">
+            <div class="form-card">
+                <h6 class="fw-semibold mb-3">Trocar foto de perfil</h6>
+
+                <ul class="nav nav-tabs mb-3" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link text-success"
+                                th:classappend="${urlDigitada == null} ? 'active'"
+                                data-bs-toggle="tab"
+                                data-bs-target="#abaArquivo"
+                                type="button">
+                            <i class="bi bi-upload"></i>
+                            Enviar do computador
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link text-success"
+                                th:classappend="${urlDigitada != null} ? 'active'"
+                                data-bs-toggle="tab"
+                                data-bs-target="#abaUrl"
+                                type="button">
+                            <i class="bi bi-link-45deg"></i>
+                            Usar uma URL
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="d-flex gap-4 align-items-start flex-wrap">
+
+                    <div class="tab-content flex-grow-1">
+
+                        <!-- UPLOAD -->
+                        <div class="tab-pane fade"
+                             th:classappend="${urlDigitada == null} ? 'show active'"
+                             id="abaArquivo">
+                            <form th:action="@{/conta/foto/arquivo}"
+                                  method="post"
+                                  enctype="multipart/form-data"
+                                  id="formArquivo">
+
+                                <label for="arquivo" class="form-label">Imagem</label>
+                                <input type="file"
+                                       name="arquivo"
+                                       id="arquivo"
+                                       class="form-control"
+                                       accept="image/jpeg,image/png,image/webp"
+                                       required>
+                                <div class="invalid-feedback" id="erroArquivo"></div>
+                                <div class="form-text">JPG, PNG ou WEBP de até 2 MB.</div>
+
+                                <button type="submit" class="btn btn-success mt-3" id="btnEnviarArquivo" disabled>
+                                    <i class="bi bi-check-lg"></i>
+                                    Salvar foto
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- URL -->
+                        <div class="tab-pane fade"
+                             th:classappend="${urlDigitada != null} ? 'show active'"
+                             id="abaUrl">
+                            <form th:action="@{/conta/foto/url}" method="post" id="formUrl">
+
+                                <label for="urlAvatar" class="form-label">URL da imagem</label>
+                                <input type="url"
+                                       name="urlAvatar"
+                                       id="urlAvatar"
+                                       class="form-control"
+                                       maxlength="255"
+                                       placeholder="https://..."
+                                       th:value="${urlDigitada}"
+                                       required>
+                                <div class="invalid-feedback" id="erroUrl"></div>
+                                <div class="form-text">Cole o endereço de uma imagem publicada na internet.</div>
+
+                                <button type="submit" class="btn btn-success mt-3" id="btnSalvarUrl" disabled>
+                                    <i class="bi bi-check-lg"></i>
+                                    Salvar foto
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- PRÉ-VISUALIZAÇÃO -->
+                    <div class="text-center">
+                        <div class="avatar-perfil avatar-previa mb-2">
+                            <img id="previa" class="d-none" alt="Pré-visualização">
+                            <i class="bi bi-image text-secondary" id="previaVazia"></i>
+                        </div>
+                        <small class="text-secondary">Pré-visualização</small>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</main>
+
+
+<!-- MODAL: REMOVER FOTO -->
+<div class="modal fade" id="modalRemoverFoto" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <form th:action="@{/conta/foto/remover}" method="post">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-exclamation-triangle text-danger"></i>
+                        Remover foto de perfil
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    Tem certeza que deseja remover sua foto de perfil?
+                    No lugar dela aparecerá a inicial do seu nome.
+                    Se a foto foi enviada do computador, o arquivo será apagado.
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i>
+                        Remover
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    const TAMANHO_MAXIMO = 2 * 1024 * 1024;
+    const TIPOS_ACEITOS = ['image/jpeg', 'image/png', 'image/webp'];
+
+    const previa = document.getElementById('previa');
+    const previaVazia = document.getElementById('previaVazia');
+    const arquivo = document.getElementById('arquivo');
+    const urlAvatar = document.getElementById('urlAvatar');
+    const btnEnviarArquivo = document.getElementById('btnEnviarArquivo');
+    const btnSalvarUrl = document.getElementById('btnSalvarUrl');
+
+    let urlObjeto = null;
+
+    function mostrarPrevia(src) {
+        previa.classList.toggle('d-none', !src);
+        previaVazia.classList.toggle('d-none', !!src);
+        if (src) previa.src = src;
+    }
+
+    function marcarErro(campo, idErro, mensagem) {
+        campo.classList.toggle('is-invalid', !!mensagem);
+        document.getElementById(idErro).textContent = mensagem || '';
+    }
+
+    // Upload: confere tipo e tamanho antes de enviar
+    arquivo.addEventListener('change', function () {
+        const selecionado = arquivo.files[0];
+
+        if (urlObjeto) URL.revokeObjectURL(urlObjeto);
+        urlObjeto = null;
+
+        btnEnviarArquivo.disabled = true;
+        mostrarPrevia(null);
+        marcarErro(arquivo, 'erroArquivo', '');
+
+        if (!selecionado) return;
+
+        if (!TIPOS_ACEITOS.includes(selecionado.type)) {
+            marcarErro(arquivo, 'erroArquivo', 'Formato não suportado. Envie uma imagem JPG, PNG ou WEBP.');
+            return;
+        }
+
+        if (selecionado.size > TAMANHO_MAXIMO) {
+            marcarErro(arquivo, 'erroArquivo', 'A imagem deve ter no máximo 2 MB.');
+            return;
+        }
+
+        urlObjeto = URL.createObjectURL(selecionado);
+        mostrarPrevia(urlObjeto);
+        btnEnviarArquivo.disabled = false;
+    });
+
+    // URL: só libera o botão se a imagem carregar
+    let ultimaUrl = '';
+
+    function verificarUrl() {
+        const url = urlAvatar.value.trim();
+        ultimaUrl = url;
+        btnSalvarUrl.disabled = true;
+        marcarErro(urlAvatar, 'erroUrl', '');
+
+        if (!url) {
+            mostrarPrevia(null);
+            return;
+        }
+
+        if (!/^https?:\/\//i.test(url)) {
+            mostrarPrevia(null);
+            marcarErro(urlAvatar, 'erroUrl', 'A URL deve começar com http:// ou https://.');
+            return;
+        }
+
+        const teste = new Image();
+
+        teste.onload = function () {
+            if (url !== ultimaUrl) return;
+            mostrarPrevia(url);
+            btnSalvarUrl.disabled = false;
+        };
+
+        teste.onerror = function () {
+            if (url !== ultimaUrl) return;
+            mostrarPrevia(null);
+            marcarErro(urlAvatar, 'erroUrl', 'Não foi possível carregar uma imagem a partir desta URL.');
+        };
+
+        teste.src = url;
+    }
+
+    urlAvatar.addEventListener('input', verificarUrl);
+
+    // Ao trocar de aba, mostra a prévia correspondente
+    document.querySelectorAll('[data-bs-toggle="tab"]').forEach(function (aba) {
+        aba.addEventListener('shown.bs.tab', function () {
+            if (aba.dataset.bsTarget === '#abaUrl') {
+                verificarUrl();
+            } else {
+                mostrarPrevia(urlObjeto);
+            }
+        });
+    });
+
+    if (urlAvatar.value) verificarUrl();
+</script>
+
+</body>
+</html>

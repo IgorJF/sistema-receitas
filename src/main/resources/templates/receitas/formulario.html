@@ -54,7 +54,7 @@
     </nav>
 
     <div class="sidebar-footer">
-        <div class="d-flex align-items-center gap-2 mb-3">
+        <a th:href="@{/conta}" class="conta-link d-flex align-items-center gap-2 mb-3" title="Minha conta: trocar foto">
             <img th:if="${usuario.urlAvatar != null and !#strings.isEmpty(usuario.urlAvatar)}"
                  th:src="${usuario.urlAvatar}"
                  class="avatar avatar-sm"
@@ -73,7 +73,7 @@
                     Minha conta
                 </div>
             </div>
-        </div>
+        </a>
 
         <a th:href="@{/logout}">
             <i class="bi bi-box-arrow-left"></i>
