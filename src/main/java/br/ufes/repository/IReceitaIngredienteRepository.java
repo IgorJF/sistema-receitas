@@ -7,4 +7,5 @@ import br.ufes.model.receitaingrediente.internal.ReceitaIngrediente;
 public interface IReceitaIngredienteRepository extends JpaRepository<ReceitaIngrediente, Long> {
     List<ReceitaIngrediente> findByReceitaIdReceita(Long idReceita);
     long countByIngredienteIdIngrediente(Long idIngrediente);
+    long countByUnidadeIdUnidade(Long idUnidade);
 }
