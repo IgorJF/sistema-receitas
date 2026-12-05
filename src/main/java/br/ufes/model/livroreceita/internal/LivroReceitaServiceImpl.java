@@ -78,6 +78,8 @@ public class LivroReceitaServiceImpl implements ILivroReceitaService {
     @Transactional
     public LivroReceitaDTO salvar(LivroReceitaDTO dto) {
 
+        validar(dto);
+
         Optional<Usuario> donoOpt = usuarioRepository.findById(dto.getIdDono());
 
         if (donoOpt.isEmpty()) {
@@ -105,6 +107,8 @@ public class LivroReceitaServiceImpl implements ILivroReceitaService {
     @Override
     @Transactional
     public LivroReceitaDTO atualizar(LivroReceitaDTO dto) {
+
+        validar(dto);
 
         Optional<LivroReceita> livroOpt = livroRepository.findById(dto.getIdLivro());
 
@@ -169,10 +173,12 @@ public class LivroReceitaServiceImpl implements ILivroReceitaService {
             }
         }
 
-        if (!jaAdicionada) {
-            livro.getReceitas().add(receitaOpt.get());
-            livroRepository.save(livro);
+        if (jaAdicionada) {
+            throw new IllegalArgumentException("Esta receita já está neste livro.");
         }
+
+        livro.getReceitas().add(receitaOpt.get());
+        livroRepository.save(livro);
     }
 
     @Override
@@ -196,9 +202,28 @@ public class LivroReceitaServiceImpl implements ILivroReceitaService {
             }
         }
 
-        if (receitaRemover != null) {
-            livro.getReceitas().remove(receitaRemover);
-            livroRepository.save(livro);
+        if (receitaRemover == null) {
+            throw new IllegalArgumentException("Esta receita não pertence a este livro.");
+        }
+
+        livro.getReceitas().remove(receitaRemover);
+        livroRepository.save(livro);
+    }
+
+    private void validar(LivroReceitaDTO dto) {
+
+        if (dto.getNomeLivro() == null || dto.getNomeLivro().isBlank()) {
+            throw new IllegalArgumentException("O nome do livro é obrigatório.");
+        }
+
+        if (dto.getNomeLivro().length() > 120) {
+            throw new IllegalArgumentException(
+                    "O nome do livro deve ter no máximo 120 caracteres.");
+        }
+
+        if (dto.getUrlCapa() != null && dto.getUrlCapa().length() > 255) {
+            throw new IllegalArgumentException(
+                    "A URL da capa deve ter no máximo 255 caracteres.");
         }
     }
 

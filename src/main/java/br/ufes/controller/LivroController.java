@@ -1,16 +1,22 @@
 
 package br.ufes.controller;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import br.ufes.model.livroreceita.ILivroReceitaService;
 import br.ufes.model.livroreceita.LivroReceitaDTO;
+import br.ufes.model.receita.IReceitaService;
+import br.ufes.model.receita.ReceitaDTO;
 import br.ufes.model.usuario.UsuarioDTO;
 import jakarta.servlet.http.HttpSession;
 
@@ -18,9 +24,14 @@ import jakarta.servlet.http.HttpSession;
 public class LivroController {
 
     private final ILivroReceitaService livroService;
+    private final IReceitaService receitaService;
 
-    public LivroController(ILivroReceitaService livroService) {
+    public LivroController(
+            ILivroReceitaService livroService,
+            IReceitaService receitaService) {
+
         this.livroService = livroService;
+        this.receitaService = receitaService;
     }
 
     @GetMapping("/livros")
@@ -37,6 +48,49 @@ public class LivroController {
                 livroService.listarPorDono(logado.getIdUsuario()));
 
         return "livros/lista";
+    }
+
+    @GetMapping("/livros/{id}")
+    public String detalhar(
+            @PathVariable Long id,
+            HttpSession session,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        UsuarioDTO logado = (UsuarioDTO) session.getAttribute("usuarioLogado");
+
+        if (logado == null) {
+            return "redirect:/login";
+        }
+
+        return livroService.buscarPorId(id)
+                .filter(livro -> livro.getIdDono().equals(logado.getIdUsuario()))
+                .map(livro -> {
+
+                    List<ReceitaDTO> receitasDoLivro = new ArrayList<>();
+                    List<ReceitaDTO> receitasDisponiveis = new ArrayList<>();
+
+                    for (ReceitaDTO receita :
+                            receitaService.listarPorAutor(logado.getIdUsuario())) {
+
+                        if (livro.getReceitaIds().contains(receita.getIdReceita())) {
+                            receitasDoLivro.add(receita);
+                        } else {
+                            receitasDisponiveis.add(receita);
+                        }
+                    }
+
+                    model.addAttribute("usuario", logado);
+                    model.addAttribute("livro", livro);
+                    model.addAttribute("receitasDoLivro", receitasDoLivro);
+                    model.addAttribute("receitasDisponiveis", receitasDisponiveis);
+                    return "livros/detalhe";
+                })
+                .orElseGet(() -> {
+                    redirectAttributes.addFlashAttribute(
+                            "erro", "Livro não encontrado.");
+                    return "redirect:/livros";
+                });
     }
 
     @GetMapping("/livros/novo")
@@ -172,10 +226,16 @@ public class LivroController {
                 throw new IllegalArgumentException("Você não pode excluir este livro.");
             }
 
+            int qtdReceitas = livro.getReceitaIds().size();
+
             livroService.excluir(id);
 
             redirectAttributes.addFlashAttribute(
-                    "sucesso", "Livro excluído com sucesso!");
+                    "sucesso",
+                    qtdReceitas > 0
+                            ? "Livro excluído com sucesso! " + qtdReceitas
+                                + " receita(s) foram desvinculadas, mas continuam cadastradas."
+                            : "Livro excluído com sucesso!");
 
         } catch (IllegalArgumentException e) {
 
@@ -183,5 +243,90 @@ public class LivroController {
         }
 
         return "redirect:/livros";
+    }
+
+    @PostMapping("/livros/{idLivro}/receitas/adicionar")
+    public String adicionarReceita(
+            @PathVariable Long idLivro,
+            @RequestParam(required = false) Long idReceita,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+        UsuarioDTO logado = (UsuarioDTO) session.getAttribute("usuarioLogado");
+
+        if (logado == null) {
+            return "redirect:/login";
+        }
+
+        try {
+
+            if (idReceita == null) {
+                throw new IllegalArgumentException("Selecione uma receita.");
+            }
+
+            LivroReceitaDTO livro = livroService.buscarPorId(idLivro)
+                    .orElseThrow(() ->
+                        new IllegalArgumentException("Livro não encontrado."));
+
+            if (!livro.getIdDono().equals(logado.getIdUsuario())) {
+                throw new IllegalArgumentException("Você não pode alterar este livro.");
+            }
+
+            ReceitaDTO receita = receitaService.buscarPorId(idReceita)
+                    .orElseThrow(() ->
+                        new IllegalArgumentException("Receita não encontrada."));
+
+            if (!receita.getIdAutor().equals(logado.getIdUsuario())) {
+                throw new IllegalArgumentException(
+                        "Você não pode adicionar esta receita ao livro.");
+            }
+
+            livroService.adicionarReceita(idLivro, idReceita);
+
+            redirectAttributes.addFlashAttribute(
+                    "sucesso", "Receita adicionada ao livro com sucesso!");
+
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute("erro", e.getMessage());
+        }
+
+        return "redirect:/livros/" + idLivro;
+    }
+
+    @PostMapping("/livros/{idLivro}/receitas/remover/{idReceita}")
+    public String removerReceita(
+            @PathVariable Long idLivro,
+            @PathVariable Long idReceita,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+        UsuarioDTO logado = (UsuarioDTO) session.getAttribute("usuarioLogado");
+
+        if (logado == null) {
+            return "redirect:/login";
+        }
+
+        try {
+
+            LivroReceitaDTO livro = livroService.buscarPorId(idLivro)
+                    .orElseThrow(() ->
+                        new IllegalArgumentException("Livro não encontrado."));
+
+            if (!livro.getIdDono().equals(logado.getIdUsuario())) {
+                throw new IllegalArgumentException("Você não pode alterar este livro.");
+            }
+
+            livroService.removerReceita(idLivro, idReceita);
+
+            redirectAttributes.addFlashAttribute(
+                    "sucesso", "Receita removida do livro com sucesso!");
+
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute("erro", e.getMessage());
+        }
+
+        return "redirect:/livros/" + idLivro;
     }
 }

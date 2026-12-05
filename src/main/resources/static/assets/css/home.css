@@ -155,6 +155,87 @@
      color: #858c95;
  }
 
+ .page-title {
+     font-size: 25px;
+     font-weight: 650;
+ }
+
+ .form-card {
+     background: white;
+     border: 1px solid #eee;
+     border-radius: 10px;
+     padding: 24px;
+ }
+
+ .book-cover img {
+     width: 100%;
+     height: 100%;
+     object-fit: cover;
+ }
+
+ .book-cover-lg {
+     height: 220px;
+     overflow: hidden;
+ }
+
+ .book-desc {
+     font-size: 13px;
+     color: #858c95;
+     display: -webkit-box;
+     -webkit-line-clamp: 2;
+     -webkit-box-orient: vertical;
+     overflow: hidden;
+     min-height: 38px;
+ }
+
+ .book-actions {
+     display: flex;
+     gap: 6px;
+     padding: 0 16px 16px;
+ }
+
+ .search-box {
+     max-width: 420px;
+ }
+
+ .avatar {
+     width: 42px;
+     height: 42px;
+     border-radius: 50%;
+     object-fit: cover;
+     flex-shrink: 0;
+ }
+
+ .avatar-sm {
+     width: 34px;
+     height: 34px;
+     font-size: 14px;
+ }
+
+ .avatar-inicial {
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     background: #e9f8f0;
+     color: #198754;
+     font-weight: 700;
+     border: 1px solid #cdeedc;
+ }
+
+ .topbar .avatar-inicial {
+     font-size: 17px;
+ }
+
+ .user-chip {
+     display: flex;
+     align-items: center;
+     gap: 10px;
+     background: white;
+     border: 1px solid #eee;
+     border-radius: 30px;
+     padding: 5px 16px 5px 5px;
+ }
+
  @media (max-width: 768px) {
      .sidebar {
          position: relative;
