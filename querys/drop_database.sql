@@ -1,0 +1,1 @@
+DROP DATABASE sistema_receitas
