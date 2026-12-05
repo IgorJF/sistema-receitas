@@ -8,17 +8,32 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+
+import br.ufes.model.ingrediente.IIngredienteService;
+import br.ufes.model.livroreceita.ILivroReceitaService;
+import br.ufes.model.receita.IReceitaService;
 import br.ufes.model.usuario.IUsuarioService;
 import br.ufes.model.usuario.UsuarioDTO;
+
 import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class AcessoController {
 
     private final IUsuarioService usuarioService;
+    private final ILivroReceitaService livroService;
+    private final IReceitaService receitaService;
+    private final IIngredienteService ingredienteService;
 
-    public AcessoController(IUsuarioService usuarioService) {
+    public AcessoController(
+            IUsuarioService usuarioService,
+            ILivroReceitaService livroService,
+            IReceitaService receitaService,
+            IIngredienteService ingredienteService) {
         this.usuarioService = usuarioService;
+        this.livroService = livroService;
+        this.receitaService = receitaService;
+        this.ingredienteService = ingredienteService;
     }
 
     @GetMapping("/")
@@ -75,6 +90,9 @@ public class AcessoController {
             return "redirect:/login";
         }
         model.addAttribute("usuario", logado);
+        model.addAttribute("livros", livroService.listarPorDono(logado.getIdUsuario()));
+        model.addAttribute("receitas", receitaService.listarPorAutor(logado.getIdUsuario()));
+        model.addAttribute("ingredientes", ingredienteService.listarTodos());
         return "home";
     }
 }
