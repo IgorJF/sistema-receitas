@@ -111,7 +111,6 @@ public class ReceitaServiceImpl implements IReceitaService {
         receita.setRendimentoQtd(dto.getRendimentoQtd());
         receita.setRendimentoUnidade(dto.getRendimentoUnidade());
         receita.setUrlImagem(dto.getUrlImagem());
-        receita.setVisibilidadeReceita(dto.getVisibilidadeReceita());
 
         if (dto.getTagIds() != null) {
             List<Tag> tags = tagRepository.findAllById(dto.getTagIds());
@@ -182,7 +181,6 @@ public class ReceitaServiceImpl implements IReceitaService {
         receita.setRendimentoQtd(dto.getRendimentoQtd());
         receita.setRendimentoUnidade(dto.getRendimentoUnidade());
         receita.setUrlImagem(dto.getUrlImagem());
-        receita.setVisibilidadeReceita(dto.getVisibilidadeReceita());
 
         if (dto.getTagIds() != null) {
             List<Tag> tags = tagRepository.findAllById(dto.getTagIds());
@@ -222,7 +220,6 @@ public class ReceitaServiceImpl implements IReceitaService {
         dto.setRendimentoQtd(receita.getRendimentoQtd());
         dto.setRendimentoUnidade(receita.getRendimentoUnidade());
         dto.setUrlImagem(receita.getUrlImagem());
-        dto.setVisibilidadeReceita(receita.getVisibilidadeReceita());
         dto.setDtCriacao(receita.getDtCriacao());
 
         List<Long> tagIds = new ArrayList<>();

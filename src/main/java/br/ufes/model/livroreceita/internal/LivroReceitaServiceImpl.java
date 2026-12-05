@@ -90,7 +90,6 @@ public class LivroReceitaServiceImpl implements ILivroReceitaService {
         livro.setNomeLivro(dto.getNomeLivro());
         livro.setDescricaoLivro(dto.getDescricaoLivro());
         livro.setUrlCapa(dto.getUrlCapa());
-        livro.setVisibilidadeLivro(dto.getVisibilidadeLivro());
 
         if (dto.getReceitaIds() != null) {
 
@@ -118,7 +117,6 @@ public class LivroReceitaServiceImpl implements ILivroReceitaService {
         livro.setNomeLivro(dto.getNomeLivro());
         livro.setDescricaoLivro(dto.getDescricaoLivro());
         livro.setUrlCapa(dto.getUrlCapa());
-        livro.setVisibilidadeLivro(dto.getVisibilidadeLivro());
 
         if (dto.getReceitaIds() != null) {
 
@@ -214,7 +212,6 @@ public class LivroReceitaServiceImpl implements ILivroReceitaService {
         dto.setDescricaoLivro(livro.getDescricaoLivro());
         dto.setUrlCapa(livro.getUrlCapa());
         dto.setDtCriacao(livro.getDtCriacao());
-        dto.setVisibilidadeLivro(livro.getVisibilidadeLivro());
 
         List<Long> receitaIds = new ArrayList<>();
 
