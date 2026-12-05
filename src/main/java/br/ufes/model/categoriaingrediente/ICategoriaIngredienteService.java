@@ -9,4 +9,5 @@ public interface ICategoriaIngredienteService {
     CategoriaIngredienteDTO salvar(CategoriaIngredienteDTO dto);
     CategoriaIngredienteDTO atualizar(CategoriaIngredienteDTO dto);
     void excluir(Long idCategoria);
+    long contarIngredientes(Long idCategoria);
 }

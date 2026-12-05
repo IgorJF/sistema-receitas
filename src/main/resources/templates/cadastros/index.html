@@ -107,15 +107,14 @@
         </div>
 
         <div class="col-md-6 col-xl-3">
-            <div class="stat-card cadastro-card cadastro-em-breve">
-                <div class="stat-icon"><i class="bi bi-grid"></i></div>
-                <div class="stat-number" th:text="${qtdCategorias}">0</div>
-                <div class="fw-semibold">
-                    Categorias de ingrediente
-                    <span class="badge text-bg-light border ms-1">Em breve</span>
+            <a th:href="@{/categorias}" class="text-decoration-none text-dark">
+                <div class="stat-card cadastro-card">
+                    <div class="stat-icon"><i class="bi bi-grid"></i></div>
+                    <div class="stat-number" th:text="${qtdCategorias}">0</div>
+                    <div class="fw-semibold">Categorias de ingrediente</div>
+                    <div class="stat-label">Agrupam os ingredientes (ex.: Laticínios, Frutas)</div>
                 </div>
-                <div class="stat-label">Agrupam os ingredientes (ex.: Laticínios, Frutas)</div>
-            </div>
+            </a>
         </div>
 
         <div class="col-md-6 col-xl-3">

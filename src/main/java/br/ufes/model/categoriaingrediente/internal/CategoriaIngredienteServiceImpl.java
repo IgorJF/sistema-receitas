@@ -129,6 +129,13 @@ public class CategoriaIngredienteServiceImpl implements ICategoriaIngredienteSer
         categoriaRepository.delete(categoriaOpt.get());
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public long contarIngredientes(Long idCategoria) {
+
+        return ingredienteRepository.countByCategoriaIdCategoria(idCategoria);
+    }
+
     private void validar(CategoriaIngredienteDTO dto) {
 
         if (dto.getNomeCategoria() == null || dto.getNomeCategoria().isBlank()) {
