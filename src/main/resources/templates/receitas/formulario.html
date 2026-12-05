@@ -233,12 +233,55 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="descricaoReceita" class="form-label">Descrição / modo de preparo</label>
-                        <textarea th:field="*{descricaoReceita}"
+                        <label for="resumoReceita" class="form-label">Descrição</label>
+                        <textarea id="resumoReceita"
                                   class="form-control"
-                                  rows="8"
-                                  placeholder="Descreva a receita e o passo a passo do preparo..."></textarea>
+                                  rows="3"
+                                  placeholder="Um resumo da receita: origem, dicas, para que ocasião..."></textarea>
                     </div>
+
+                    <!-- MODO DE PREPARO: passos guardados no campo descricaoReceita -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="form-label mb-0">Modo de preparo</label>
+                            <small class="text-secondary">
+                                <span id="qtdPassos">0</span> passo(s)
+                            </small>
+                        </div>
+
+                        <ol class="lista-passos" id="listaPassos"></ol>
+
+                        <div class="text-secondary small mb-2" id="semPassos">
+                            Nenhum passo adicionado ainda.
+                        </div>
+
+                        <button type="button" class="btn btn-outline-success btn-sm" id="btnAdicionarPasso">
+                            <i class="bi bi-plus-lg"></i>
+                            Adicionar passo
+                        </button>
+
+                        <textarea th:field="*{descricaoReceita}" class="d-none"></textarea>
+                    </div>
+
+                    <template id="modeloPasso">
+                        <li class="passo-item">
+                            <span class="passo-numero">1</span>
+                            <textarea class="form-control form-control-sm campo-passo"
+                                      rows="2"
+                                      placeholder="Descreva este passo..."></textarea>
+                            <div class="passo-acoes">
+                                <button type="button" class="btn btn-light btn-sm btn-subir" title="Mover para cima">
+                                    <i class="bi bi-arrow-up"></i>
+                                </button>
+                                <button type="button" class="btn btn-light btn-sm btn-descer" title="Mover para baixo">
+                                    <i class="bi bi-arrow-down"></i>
+                                </button>
+                                <button type="button" class="btn btn-light btn-sm text-danger btn-remover-passo" title="Remover passo">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </div>
+                        </li>
+                    </template>
 
                     <div class="mb-1">
                         <label for="urlImagem" class="form-label">URL da imagem</label>
@@ -513,6 +556,102 @@
         }
     });
 
+    // Modo de preparo: o resumo e os passos são guardados juntos em descricaoReceita,
+    // primeiro o resumo e depois um passo por linha no formato "1. texto"
+    const campoDescricao = document.getElementById('descricaoReceita');
+    const campoResumo = document.getElementById('resumoReceita');
+    const listaPassos = document.getElementById('listaPassos');
+    const modeloPasso = document.getElementById('modeloPasso');
+    const PADRAO_PASSO = /^\s*\d+[.)]\s+(.+)$/;
+
+    function atualizarPassos() {
+        const itens = listaPassos.querySelectorAll('.passo-item');
+
+        itens.forEach(function (item, i) {
+            item.querySelector('.passo-numero').textContent = i + 1;
+            item.querySelector('.btn-subir').disabled = i === 0;
+            item.querySelector('.btn-descer').disabled = i === itens.length - 1;
+        });
+
+        document.getElementById('qtdPassos').textContent = itens.length;
+        document.getElementById('semPassos').classList.toggle('d-none', itens.length > 0);
+    }
+
+    function serializarPassos() {
+        const linhas = [];
+        const resumo = campoResumo.value.trim();
+
+        if (resumo) linhas.push(resumo, '');
+
+        let numero = 1;
+        listaPassos.querySelectorAll('.campo-passo').forEach(function (campo) {
+            // Cada passo ocupa uma linha só
+            const texto = campo.value.replace(/\s*\n\s*/g, ' ').trim();
+            if (texto) linhas.push((numero++) + '. ' + texto);
+        });
+
+        campoDescricao.value = linhas.join('\n').trim();
+    }
+
+    function adicionarPasso(texto) {
+        const item = modeloPasso.content.firstElementChild.cloneNode(true);
+        item.querySelector('.campo-passo').value = texto || '';
+        listaPassos.appendChild(item);
+        atualizarPassos();
+        return item;
+    }
+
+    function carregarPassos() {
+        listaPassos.innerHTML = '';
+        const resumo = [];
+
+        (campoDescricao.value || '').split(/\r?\n/).forEach(function (linha) {
+            const passo = linha.match(PADRAO_PASSO);
+            if (passo) {
+                adicionarPasso(passo[1].trim());
+            } else {
+                resumo.push(linha);
+            }
+        });
+
+        campoResumo.value = resumo.join('\n').trim();
+        atualizarPassos();
+    }
+
+    document.getElementById('btnAdicionarPasso').addEventListener('click', function () {
+        adicionarPasso('').querySelector('.campo-passo').focus();
+        alterado = true;
+    });
+
+    listaPassos.addEventListener('click', function (e) {
+        const botao = e.target.closest('button');
+        if (!botao) return;
+
+        const item = botao.closest('.passo-item');
+
+        if (botao.classList.contains('btn-subir') && item.previousElementSibling) {
+            listaPassos.insertBefore(item, item.previousElementSibling);
+        } else if (botao.classList.contains('btn-descer') && item.nextElementSibling) {
+            listaPassos.insertBefore(item.nextElementSibling, item);
+        } else if (botao.classList.contains('btn-remover-passo')) {
+            const texto = item.querySelector('.campo-passo').value.trim();
+            if (texto && !confirm('Remover este passo? O texto dele será perdido.')) return;
+            item.remove();
+        }
+
+        atualizarPassos();
+        serializarPassos();
+        alterado = true;
+    });
+
+    listaPassos.addEventListener('input', serializarPassos);
+    campoResumo.addEventListener('input', serializarPassos);
+
+    // Garante que a descrição enviada está atualizada
+    form.addEventListener('submit', serializarPassos, true);
+
+    carregarPassos();
+
     // Cadastro rápido (tipo de prato / tag): guarda o que já foi digitado na receita,
     // salva o novo item e volta para esta mesma tela
     const CHAVE_RASCUNHO = 'rascunhoReceita';
@@ -527,6 +666,8 @@
                 nomeNovo.focus();
                 return;
             }
+
+            serializarPassos();
 
             const campos = {};
             new FormData(form).forEach(function (valor, nome) {
@@ -581,6 +722,7 @@
             });
         }
 
+        carregarPassos();
         imagem.dispatchEvent(new Event('input'));
         alterado = true;
     })();

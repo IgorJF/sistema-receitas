@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -147,6 +149,7 @@ public class ReceitaController {
         model.addAttribute("tagsDaReceita", tagsDaReceita);
         model.addAttribute("livrosDaReceita", livrosDaReceita);
         carregarDadosIngredientes(model, receita.getIdReceita(), logado.getIdUsuario());
+        carregarModoPreparo(model, receita.getDescricaoReceita());
 
         return "receitas/detalhe";
     }
@@ -453,6 +456,32 @@ public class ReceitaController {
         model.addAttribute("unidades", unidades);
         model.addAttribute("siglasUnidade", siglasUnidade);
         model.addAttribute("nomesUnidade", nomesUnidade);
+    }
+
+    // A descrição guarda o resumo da receita seguido dos passos, um por linha,
+    // no formato "1. texto do passo"
+    private static final Pattern PADRAO_PASSO = Pattern.compile("^\\s*\\d+[.)]\\s+(.+)$");
+
+    private void carregarModoPreparo(Model model, String descricao) {
+
+        StringBuilder resumo = new StringBuilder();
+        List<String> passos = new ArrayList<>();
+
+        if (descricao != null) {
+            for (String linha : descricao.split("\\r?\\n")) {
+
+                Matcher matcher = PADRAO_PASSO.matcher(linha);
+
+                if (matcher.matches()) {
+                    passos.add(matcher.group(1).trim());
+                } else {
+                    resumo.append(linha).append("\n");
+                }
+            }
+        }
+
+        model.addAttribute("resumoReceita", resumo.toString().strip());
+        model.addAttribute("passosPreparo", passos);
     }
 
     private void carregarDadosFormulario(Model model, Long idUsuario) {

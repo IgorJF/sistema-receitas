@@ -338,3 +338,51 @@
          padding: 20px 15px;
      }
  }
+
+/* MODO DE PREPARO (PASSOS) */
+ .lista-passos {
+     list-style: none;
+     padding: 0;
+     margin: 0 0 12px;
+ }
+
+ .passo-item {
+     display: flex;
+     align-items: flex-start;
+     gap: 12px;
+     padding: 10px 0;
+     border-bottom: 1px solid #f0f0f0;
+ }
+
+ .passo-item:last-child {
+     border-bottom: none;
+ }
+
+ .passo-numero {
+     flex: 0 0 30px;
+     height: 30px;
+     border-radius: 50%;
+     background: #e8f5ee;
+     color: #198754;
+     font-weight: 600;
+     font-size: 14px;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+ }
+
+ .passo-item .campo-passo {
+     flex: 1;
+     resize: vertical;
+ }
+
+ .passo-acoes {
+     display: flex;
+     gap: 4px;
+ }
+
+ .passo-leitura .passo-texto {
+     flex: 1;
+     line-height: 1.7;
+     padding-top: 2px;
+ }
