@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import br.ufes.model.tag.ITagService;
@@ -54,6 +55,7 @@ public class TagController {
     @PostMapping("/tags/salvar")
     public String salvar(
             @ModelAttribute("tag") TagDTO dto,
+            @RequestParam(required = false) String voltar,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
@@ -75,7 +77,7 @@ public class TagController {
             redirectAttributes.addFlashAttribute("tagComErro", dto);
         }
 
-        return "redirect:/tags";
+        return "redirect:" + destino(voltar, "/tags");
     }
 
     @PostMapping("/tags/atualizar")
@@ -135,5 +137,15 @@ public class TagController {
         }
 
         return "redirect:/tags";
+    }
+
+    // Volta para a tela de origem (ex.: cadastro rápido feito no formulário de receita)
+    private String destino(String voltar, String padrao) {
+
+        if (voltar != null && voltar.startsWith("/") && !voltar.startsWith("//")) {
+            return voltar;
+        }
+
+        return padrao;
     }
 }

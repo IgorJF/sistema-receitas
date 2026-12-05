@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import br.ufes.model.categoriaingrediente.CategoriaIngredienteDTO;
@@ -56,6 +57,7 @@ public class CategoriaIngredienteController {
     @PostMapping("/categorias/salvar")
     public String salvar(
             @ModelAttribute("categoria") CategoriaIngredienteDTO dto,
+            @RequestParam(required = false) String voltar,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
@@ -77,7 +79,7 @@ public class CategoriaIngredienteController {
             redirectAttributes.addFlashAttribute("categoriaComErro", dto);
         }
 
-        return "redirect:/categorias";
+        return "redirect:" + destino(voltar, "/categorias");
     }
 
     @PostMapping("/categorias/atualizar")
@@ -131,5 +133,15 @@ public class CategoriaIngredienteController {
         }
 
         return "redirect:/categorias";
+    }
+
+    // Volta para a tela de origem (ex.: cadastro rápido feito no formulário de receita)
+    private String destino(String voltar, String padrao) {
+
+        if (voltar != null && voltar.startsWith("/") && !voltar.startsWith("//")) {
+            return voltar;
+        }
+
+        return padrao;
     }
 }
