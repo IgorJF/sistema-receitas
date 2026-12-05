@@ -318,6 +318,17 @@
      opacity: .55;
  }
 
+ .qtd-ingrediente {
+     min-width: 90px;
+     background: #e9f8f0;
+     color: #198754;
+     border-radius: 6px;
+     padding: 4px 10px;
+     font-size: 13px;
+     font-weight: 600;
+     text-align: center;
+ }
+
  @media (max-width: 768px) {
      .sidebar {
          position: relative;

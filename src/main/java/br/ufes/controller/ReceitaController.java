@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -16,14 +17,22 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import br.ufes.model.categoriaingrediente.CategoriaIngredienteDTO;
+import br.ufes.model.categoriaingrediente.ICategoriaIngredienteService;
+import br.ufes.model.ingrediente.IIngredienteService;
+import br.ufes.model.ingrediente.IngredienteDTO;
 import br.ufes.model.livroreceita.ILivroReceitaService;
 import br.ufes.model.livroreceita.LivroReceitaDTO;
 import br.ufes.model.receita.IReceitaService;
 import br.ufes.model.receita.ReceitaDTO;
+import br.ufes.model.receitaingrediente.IReceitaIngredienteService;
+import br.ufes.model.receitaingrediente.ReceitaIngredienteDTO;
 import br.ufes.model.tag.ITagService;
 import br.ufes.model.tag.TagDTO;
 import br.ufes.model.tipoprato.ITipoPratoService;
 import br.ufes.model.tipoprato.TipoPratoDTO;
+import br.ufes.model.unidademedida.IUnidadeMedidaService;
+import br.ufes.model.unidademedida.UnidadeMedidaDTO;
 import br.ufes.model.usuario.UsuarioDTO;
 
 @Controller
@@ -33,17 +42,29 @@ public class ReceitaController {
     private final ILivroReceitaService livroService;
     private final ITipoPratoService tipoPratoService;
     private final ITagService tagService;
+    private final IReceitaIngredienteService receitaIngredienteService;
+    private final IIngredienteService ingredienteService;
+    private final ICategoriaIngredienteService categoriaService;
+    private final IUnidadeMedidaService unidadeService;
 
     public ReceitaController(
             IReceitaService receitaService,
             ILivroReceitaService livroService,
             ITipoPratoService tipoPratoService,
-            ITagService tagService) {
+            ITagService tagService,
+            IReceitaIngredienteService receitaIngredienteService,
+            IIngredienteService ingredienteService,
+            ICategoriaIngredienteService categoriaService,
+            IUnidadeMedidaService unidadeService) {
 
         this.receitaService = receitaService;
         this.livroService = livroService;
         this.tipoPratoService = tipoPratoService;
         this.tagService = tagService;
+        this.receitaIngredienteService = receitaIngredienteService;
+        this.ingredienteService = ingredienteService;
+        this.categoriaService = categoriaService;
+        this.unidadeService = unidadeService;
     }
 
     @GetMapping("/receitas")
@@ -122,6 +143,7 @@ public class ReceitaController {
                 tipoPratoService.buscarPorId(receita.getIdTipoPrato()).orElse(null));
         model.addAttribute("tagsDaReceita", tagsDaReceita);
         model.addAttribute("livrosDaReceita", livrosDaReceita);
+        carregarDadosIngredientes(model, receita.getIdReceita(), logado.getIdUsuario());
 
         return "receitas/detalhe";
     }
@@ -174,12 +196,12 @@ public class ReceitaController {
         try {
             dto.setIdAutor(logado.getIdUsuario());
 
-            receitaService.salvar(dto);
+            ReceitaDTO salva = receitaService.salvar(dto);
 
             redirectAttributes.addFlashAttribute(
-                    "mensagem", "Receita cadastrada com sucesso!");
+                    "mensagem", "Receita cadastrada com sucesso! Agora adicione os ingredientes.");
 
-            return "redirect:/receitas";
+            return "redirect:/receitas/" + salva.getIdReceita();
 
         } catch (IllegalArgumentException e) {
 
@@ -379,6 +401,54 @@ public class ReceitaController {
         }
 
         return "redirect:/receitas";
+    }
+
+    private void carregarDadosIngredientes(Model model, Long idReceita, Long idUsuario) {
+
+        List<ReceitaIngredienteDTO> itens =
+                receitaIngredienteService.listarPorReceita(idReceita);
+
+        Map<Long, String> nomesCategoria = new HashMap<>();
+
+        for (CategoriaIngredienteDTO categoria : categoriaService.listarTodos()) {
+            nomesCategoria.put(categoria.getIdCategoria(), categoria.getNomeCategoria());
+        }
+
+        // Ingredientes disponíveis para o usuário, agrupados por categoria (para o select)
+        Map<Long, String> nomesIngrediente = new HashMap<>();
+        Map<String, List<IngredienteDTO>> ingredientesPorCategoria = new TreeMap<>();
+
+        for (IngredienteDTO ingrediente : ingredienteService.listarVisiveisParaUsuario(idUsuario)) {
+
+            nomesIngrediente.put(ingrediente.getIdIngrediente(), ingrediente.getNomeIngrediente());
+
+            ingredientesPorCategoria
+                    .computeIfAbsent(
+                            nomesCategoria.getOrDefault(ingrediente.getIdCategoria(), "Outros"),
+                            chave -> new ArrayList<>())
+                    .add(ingrediente);
+        }
+
+        for (List<IngredienteDTO> lista : ingredientesPorCategoria.values()) {
+            lista.sort((a, b) ->
+                    a.getNomeIngrediente().compareToIgnoreCase(b.getNomeIngrediente()));
+        }
+
+        List<UnidadeMedidaDTO> unidades = unidadeService.listarTodos();
+        Map<Long, String> siglasUnidade = new HashMap<>();
+        Map<Long, String> nomesUnidade = new HashMap<>();
+
+        for (UnidadeMedidaDTO unidade : unidades) {
+            siglasUnidade.put(unidade.getIdUnidade(), unidade.getSiglaUnidade());
+            nomesUnidade.put(unidade.getIdUnidade(), unidade.getNomeUnidade());
+        }
+
+        model.addAttribute("itensReceita", itens);
+        model.addAttribute("nomesIngrediente", nomesIngrediente);
+        model.addAttribute("ingredientesPorCategoria", ingredientesPorCategoria);
+        model.addAttribute("unidades", unidades);
+        model.addAttribute("siglasUnidade", siglasUnidade);
+        model.addAttribute("nomesUnidade", nomesUnidade);
     }
 
     private void carregarDadosFormulario(Model model) {

@@ -205,6 +205,139 @@
     </section>
 
 
+    <!-- INGREDIENTES DA RECEITA -->
+    <section class="mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="section-title mb-0">
+                Ingredientes
+                <span class="badge text-bg-light border ms-1" th:text="${itensReceita.size()}">0</span>
+            </h5>
+        </div>
+
+        <div class="recipe-list mb-3">
+
+            <div class="recipe-item d-flex justify-content-between align-items-center flex-wrap gap-2"
+                 th:each="item : ${itensReceita}">
+
+                <div class="d-flex align-items-center gap-3">
+                    <span class="qtd-ingrediente">
+                        <span th:text="${item.quantidade % 1 == 0}
+                                       ? ${#numbers.formatInteger(item.quantidade, 1)}
+                                       : ${#numbers.formatDecimal(item.quantidade, 1, 'POINT', 2, 'COMMA')}">1</span>
+                        <span th:text="${siglasUnidade.get(item.idUnidade)}"
+                              th:title="${nomesUnidade.get(item.idUnidade)}">un</span>
+                    </span>
+                    <span class="fw-semibold" th:text="${nomesIngrediente.get(item.idIngrediente)}">Ingrediente</span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="button"
+                            class="btn btn-outline-secondary btn-sm"
+                            data-bs-toggle="modal"
+                            data-bs-target="#modalEditarItem"
+                            th:attr="data-id=${item.idReceitaIngrediente},
+                                     data-ingrediente=${item.idIngrediente},
+                                     data-unidade=${item.idUnidade},
+                                     data-quantidade=${item.quantidade}">
+                        <i class="bi bi-pencil"></i>
+                        Editar
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-outline-danger btn-sm btn-remover-item"
+                            data-bs-toggle="modal"
+                            data-bs-target="#modalRemoverItem"
+                            th:attr="data-acao=@{/receitas/{idReceita}/ingredientes/remover/{idItem}(idReceita=${receita.idReceita},idItem=${item.idReceitaIngrediente})},
+                                     data-nome=${nomesIngrediente.get(item.idIngrediente)}">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div th:if="${itensReceita.isEmpty()}" class="text-center p-4">
+                <i class="bi bi-basket fs-2 text-secondary"></i>
+                <p class="text-secondary mt-2 mb-0">
+                    Esta receita ainda não possui ingredientes. Adicione abaixo.
+                </p>
+            </div>
+        </div>
+
+
+        <!-- ADICIONAR INGREDIENTE -->
+        <div class="form-card">
+            <h6 class="fw-semibold mb-3">Adicionar ingrediente</h6>
+
+            <div th:if="${unidades.isEmpty() or ingredientesPorCategoria.isEmpty()}"
+                 class="alert alert-warning small mb-0">
+                <i class="bi bi-exclamation-circle"></i>
+                É preciso ter ingredientes e unidades de medida cadastrados para adicionar
+                ingredientes à receita.
+                <a th:href="@{/cadastros}" class="text-success">Ir para cadastros</a>
+            </div>
+
+            <form th:unless="${unidades.isEmpty() or ingredientesPorCategoria.isEmpty()}"
+                  th:action="@{/receitas/{id}/ingredientes/adicionar(id=${receita.idReceita})}"
+                  method="post"
+                  class="row g-2 align-items-end form-item-receita">
+
+                <div class="col-md-5">
+                    <label class="form-label small">Ingrediente <span class="text-danger">*</span></label>
+                    <select name="idIngrediente" class="form-select campo-ingrediente" required>
+                        <option value="">Selecione...</option>
+                        <optgroup th:each="grupo : ${ingredientesPorCategoria}" th:label="${grupo.key}">
+                            <option th:each="ingrediente : ${grupo.value}"
+                                    th:value="${ingrediente.idIngrediente}"
+                                    th:text="${ingrediente.nomeIngrediente}"
+                                    th:disabled="${#lists.contains(itensReceita.![idIngrediente], ingrediente.idIngrediente)}">
+                                Ingrediente
+                            </option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label small">Quantidade <span class="text-danger">*</span></label>
+                    <input type="number"
+                           name="quantidade"
+                           class="form-control"
+                           min="0.01"
+                           max="99999999"
+                           step="0.01"
+                           placeholder="2"
+                           required>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label small">Unidade <span class="text-danger">*</span></label>
+                    <select name="idUnidade" class="form-select" required>
+                        <option value="">Selecione...</option>
+                        <option th:each="unidade : ${unidades}"
+                                th:value="${unidade.idUnidade}"
+                                th:text="${unidade.nomeUnidade + ' (' + unidade.siglaUnidade + ')'}">
+                            Unidade
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-plus-lg"></i>
+                        Adicionar
+                    </button>
+                </div>
+
+                <div class="col-12">
+                    <small class="text-secondary">
+                        Ingredientes já adicionados aparecem desabilitados na lista.
+                        Não encontrou o ingrediente?
+                        <a th:href="@{/ingredientes/novo}" class="text-success">Cadastre um novo</a>.
+                    </small>
+                </div>
+            </form>
+        </div>
+    </section>
+
+
     <div class="row g-4 mb-4">
 
         <!-- DESCRIÇÃO / MODO DE PREPARO -->
@@ -250,6 +383,120 @@
 </main>
 
 
+<!-- MODAL: EDITAR INGREDIENTE DA RECEITA -->
+<div class="modal fade" id="modalEditarItem" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <form th:action="@{/receitas/{id}/ingredientes/atualizar(id=${receita.idReceita})}"
+                  method="post"
+                  class="form-item-receita">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Editar ingrediente da receita</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" name="idReceitaIngrediente" id="editarIdItem">
+
+                    <div class="mb-3">
+                        <label class="form-label">Ingrediente <span class="text-danger">*</span></label>
+                        <select name="idIngrediente" id="editarIngrediente" class="form-select" required>
+                            <optgroup th:each="grupo : ${ingredientesPorCategoria}" th:label="${grupo.key}">
+                                <option th:each="ingrediente : ${grupo.value}"
+                                        th:value="${ingrediente.idIngrediente}"
+                                        th:text="${ingrediente.nomeIngrediente}">
+                                    Ingrediente
+                                </option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-5">
+                            <label class="form-label">Quantidade <span class="text-danger">*</span></label>
+                            <input type="number"
+                                   name="quantidade"
+                                   id="editarQuantidade"
+                                   class="form-control"
+                                   min="0.01"
+                                   max="99999999"
+                                   step="0.01"
+                                   required>
+                        </div>
+
+                        <div class="col-7">
+                            <label class="form-label">Unidade <span class="text-danger">*</span></label>
+                            <select name="idUnidade" id="editarUnidade" class="form-select" required>
+                                <option th:each="unidade : ${unidades}"
+                                        th:value="${unidade.idUnidade}"
+                                        th:text="${unidade.nomeUnidade + ' (' + unidade.siglaUnidade + ')'}">
+                                    Unidade
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-lg"></i>
+                        Salvar
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- MODAL: REMOVER INGREDIENTE DA RECEITA -->
+<div class="modal fade" id="modalRemoverItem" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <form id="formRemoverItem" method="post">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-exclamation-triangle text-warning"></i>
+                        Remover ingrediente
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <p class="mb-2">
+                        Deseja remover <strong id="nomeItemRemover">ingrediente</strong>
+                        desta receita?
+                    </p>
+                    <small class="text-secondary">
+                        O ingrediente continua cadastrado e pode ser adicionado novamente depois.
+                    </small>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-danger">
+                        Remover
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
 <!-- MODAL: EXCLUIR RECEITA -->
 <div class="modal fade" id="modalExcluirReceita" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
@@ -273,7 +520,11 @@
                     </p>
 
                     <p class="small text-secondary">
-                        Os ingredientes e as tags vinculados a esta receita também serão removidos.
+                        <span th:if="${!itensReceita.isEmpty()}">
+                            Os <strong th:text="${itensReceita.size()}">0</strong> ingrediente(s)
+                            desta receita também serão removidos.
+                        </span>
+                        As tags vinculadas a esta receita também serão removidas.
                     </p>
 
                     <div th:unless="${livrosDaReceita.isEmpty()}">
@@ -318,6 +569,37 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
+    // Preenche o modal de edição do ingrediente da receita
+    document.getElementById('modalEditarItem').addEventListener('show.bs.modal', function (e) {
+        const botao = e.relatedTarget;
+        if (!botao) return;
+
+        document.getElementById('editarIdItem').value = botao.dataset.id;
+        document.getElementById('editarIngrediente').value = botao.dataset.ingrediente;
+        document.getElementById('editarUnidade').value = botao.dataset.unidade;
+        document.getElementById('editarQuantidade').value = botao.dataset.quantidade;
+    });
+
+    // Preenche o modal de remoção do ingrediente da receita
+    document.querySelectorAll('.btn-remover-item').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.getElementById('formRemoverItem').action = btn.dataset.acao;
+            document.getElementById('nomeItemRemover').textContent = btn.dataset.nome;
+        });
+    });
+
+    // Quantidade precisa ser maior que zero
+    document.querySelectorAll('.form-item-receita').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+            const qtd = form.querySelector('[name=quantidade]');
+            if (!(Number(qtd.value) > 0)) {
+                e.preventDefault();
+                qtd.classList.add('is-invalid');
+                qtd.focus();
+            }
+        });
+    });
+
     // Habilita a exclusão somente após confirmar o aviso
     const check = document.getElementById('confirmarExclusaoReceita');
 
