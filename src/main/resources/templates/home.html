@@ -86,31 +86,6 @@
 <!-- CONTEÚDO PRINCIPAL -->
 <main class="main-content">
 
-    <!-- BARRA SUPERIOR COM AVATAR -->
-    <div class="topbar">
-        <div class="user-chip">
-            <img th:if="${usuario.urlAvatar != null and !#strings.isEmpty(usuario.urlAvatar)}"
-                 th:src="${usuario.urlAvatar}"
-                 class="avatar"
-                 alt="Avatar">
-            <div th:unless="${usuario.urlAvatar != null and !#strings.isEmpty(usuario.urlAvatar)}"
-                 class="avatar avatar-inicial"
-                 th:text="${#strings.toUpperCase(#strings.substring(usuario.nomeUsuario, 0, 1))}">
-                U
-            </div>
-            <div>
-                <div class="fw-semibold small"
-                     th:text="${usuario.nomeUsuario}">
-                    Usuário
-                </div>
-                <div class="text-secondary" style="font-size: 11px;"
-                     th:text="${usuario.emailUsuario}">
-                    email@exemplo.com
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- BOAS-VINDAS E ATALHOS -->
     <section class="welcome-card">
 

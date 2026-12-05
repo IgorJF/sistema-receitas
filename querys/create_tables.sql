@@ -1,6 +1,6 @@
 -- 1. USUARIO
 CREATE TABLE usuario (
-    idUsuario INT AUTO_INCREMENT,
+    idUsuario INTEGER AUTO_INCREMENT,
     nomeUsuario VARCHAR(120) NOT NULL,
     emailUsuario VARCHAR(180) NOT NULL,
     senhaUsuario VARCHAR(255) NOT NULL,
@@ -13,7 +13,7 @@ CREATE TABLE usuario (
 
 -- 2. TIPO_PRATO
 CREATE TABLE tipo_prato (
-    idTipoPrato INT AUTO_INCREMENT,
+    idTipoPrato INTEGER AUTO_INCREMENT,
     nomeTipoPrato VARCHAR(60) NOT NULL,
 
     CONSTRAINT pk_tipo_prato PRIMARY KEY (idTipoPrato),
@@ -22,13 +22,13 @@ CREATE TABLE tipo_prato (
 
 -- 3. RECEITA
 CREATE TABLE receita (
-    idReceita INT AUTO_INCREMENT,
-    idAutor INT NOT NULL,
-    idTipoPrato INT NOT NULL,
+    idReceita INTEGER AUTO_INCREMENT,
+    idAutor INTEGER NOT NULL,
+    idTipoPrato INTEGER NOT NULL,
     tituloReceita VARCHAR(150) NOT NULL,
     descricaoReceita TEXT,
-    tempoPreparoMin INT,
-    rendimentoQtd INT,
+    tempoPreparoMin INTEGER,
+    rendimentoQtd INTEGER,
     rendimentoUnidade VARCHAR(30),
     urlImagem VARCHAR(255),
     dtCriacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -46,8 +46,8 @@ CREATE TABLE receita (
 
 -- 4. LIVRO_RECEITA
 CREATE TABLE livro_receita (
-    idLivro INT AUTO_INCREMENT,
-    idDono INT NOT NULL,
+    idLivro INTEGER AUTO_INCREMENT,
+    idDono INTEGER NOT NULL,
     nomeLivro VARCHAR(120) NOT NULL,
     descricaoLivro TEXT,
     urlCapa VARCHAR(255),
@@ -62,7 +62,7 @@ CREATE TABLE livro_receita (
 
 -- 5. TAG
 CREATE TABLE tag (
-    idTag INT AUTO_INCREMENT,
+    idTag INTEGER AUTO_INCREMENT,
     nomeTag VARCHAR(50) NOT NULL,
 
     CONSTRAINT pk_tag PRIMARY KEY (idTag),
@@ -71,8 +71,8 @@ CREATE TABLE tag (
 
 -- 6. RECEITA_TAG
 CREATE TABLE receita_tag (
-    idReceita INT NOT NULL,
-    idTag INT NOT NULL,
+    idReceita INTEGER NOT NULL,
+    idTag INTEGER NOT NULL,
 
     CONSTRAINT pk_receita_tag PRIMARY KEY (idReceita, idTag),
 
@@ -89,7 +89,7 @@ CREATE TABLE receita_tag (
 
 -- 7. CATEGORIA_INGREDIENTE
 CREATE TABLE categoria_ingrediente (
-    idCategoria INT AUTO_INCREMENT,
+    idCategoria INTEGER AUTO_INCREMENT,
     nomeCategoria VARCHAR(60) NOT NULL,
 
     CONSTRAINT pk_categoria_ingrediente PRIMARY KEY (idCategoria),
@@ -98,9 +98,9 @@ CREATE TABLE categoria_ingrediente (
 
 -- 8. INGREDIENTE
 CREATE TABLE ingrediente (
-    idIngrediente INT AUTO_INCREMENT,
-    idCategoria INT,
-    idDono INT NULL,
+    idIngrediente INTEGER AUTO_INCREMENT,
+    idCategoria INTEGER,
+    idDono INTEGER NULL,
     nomeIngrediente VARCHAR(100) NOT NULL,
 
     CONSTRAINT pk_ingrediente PRIMARY KEY (idIngrediente),
@@ -116,7 +116,7 @@ CREATE TABLE ingrediente (
 
 -- 9. UNIDADE_MEDIDA
 CREATE TABLE unidade_medida (
-    idUnidade INT AUTO_INCREMENT,
+    idUnidade INTEGER AUTO_INCREMENT,
     nomeUnidade VARCHAR(40) NOT NULL,
     siglaUnidade VARCHAR(15) NOT NULL,
 
@@ -126,10 +126,10 @@ CREATE TABLE unidade_medida (
 
 -- 10. RECEITA_INGREDIENTE
 CREATE TABLE receita_ingrediente (
-    idReceitaIngrediente INT AUTO_INCREMENT,
-    idReceita INT NOT NULL,
-    idIngrediente INT NOT NULL,
-    idUnidade INT NOT NULL,
+    idReceitaIngrediente INTEGER AUTO_INCREMENT,
+    idReceita INTEGER NOT NULL,
+    idIngrediente INTEGER NOT NULL,
+    idUnidade INTEGER NOT NULL,
     quantidade DECIMAL(10,2) NOT NULL,
 
     CONSTRAINT pk_receita_ingrediente
@@ -151,8 +151,8 @@ CREATE TABLE receita_ingrediente (
 
 -- 11. RECEITA_LIVRO
 CREATE TABLE receita_livro (
-    idLivro INT NOT NULL,
-    idReceita INT NOT NULL,
+    idLivro INTEGER NOT NULL,
+    idReceita INTEGER NOT NULL,
 
     CONSTRAINT pk_receita_livro PRIMARY KEY (idLivro, idReceita),
 

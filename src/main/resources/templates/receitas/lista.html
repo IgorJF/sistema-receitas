@@ -141,6 +141,17 @@
                 </option>
             </select>
         </div>
+
+        <div class="col-md-4 col-lg-3">
+            <select id="filtroTag" class="form-select">
+                <option value="">Todas as tags</option>
+                <option th:each="tag : ${tags}"
+                        th:value="${tag.idTag}"
+                        th:text="${tag.nomeTag}">
+                    Tag
+                </option>
+            </select>
+        </div>
     </div>
 
 
@@ -151,7 +162,8 @@
              th:each="receita : ${receitas}"
              th:with="livrosDaReceita=${livrosPorReceita.get(receita.idReceita)}"
              th:attr="data-titulo=${#strings.toLowerCase(receita.tituloReceita)},
-                      data-tipo=${receita.idTipoPrato}">
+                      data-tipo=${receita.idTipoPrato},
+                      data-tags=${receita.tagIds != null} ? (',' + ${#strings.listJoin(receita.tagIds, ',')} + ',') : ''">
 
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
 
@@ -354,18 +366,21 @@
         });
     });
 
-    // Filtros por título e tipo de prato
+    // Filtros por título, tipo de prato e tag
     const busca = document.getElementById('buscaReceita');
     const filtroTipo = document.getElementById('filtroTipo');
+    const filtroTag = document.getElementById('filtroTag');
 
     function filtrar() {
         const termo = busca.value.trim().toLowerCase();
         const tipo = filtroTipo.value;
+        const tag = filtroTag.value;
         let visiveis = 0;
 
         document.querySelectorAll('.receita-item').forEach(function (item) {
             const corresponde = item.dataset.titulo.includes(termo)
-                && (!tipo || item.dataset.tipo === tipo);
+                && (!tipo || item.dataset.tipo === tipo)
+                && (!tag || item.dataset.tags.includes(',' + tag + ','));
             item.classList.toggle('d-none', !corresponde);
             if (corresponde) visiveis++;
         });
@@ -377,6 +392,7 @@
     if (busca) {
         busca.addEventListener('input', filtrar);
         filtroTipo.addEventListener('change', filtrar);
+        filtroTag.addEventListener('change', filtrar);
     }
 </script>
 

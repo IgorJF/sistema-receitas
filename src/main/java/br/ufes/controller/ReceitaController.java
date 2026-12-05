@@ -81,12 +81,14 @@ public class ReceitaController {
                 receitaService.listarPorAutor(logado.getIdUsuario());
 
         List<TipoPratoDTO> tiposPrato = tipoPratoService.listarTodos();
+        List<TagDTO> tags = tagService.listarTodos();
 
         model.addAttribute("usuario", logado);
         model.addAttribute("receitas", receitas);
         model.addAttribute("tiposPrato", tiposPrato);
+        model.addAttribute("tags", tags);
         model.addAttribute("nomesTipoPrato", mapearTiposPrato(tiposPrato));
-        model.addAttribute("nomesTag", mapearTags(tagService.listarTodos()));
+        model.addAttribute("nomesTag", mapearTags(tags));
         model.addAttribute("livrosPorReceita",
                 mapearLivrosPorReceita(logado.getIdUsuario()));
 
