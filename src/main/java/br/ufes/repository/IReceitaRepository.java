@@ -6,4 +6,5 @@ import br.ufes.model.receita.internal.Receita;
 
 public interface IReceitaRepository extends JpaRepository<Receita, Long> {
     List<Receita> findByAutorIdUsuario(Long idAutor);
+    long countByTipoPratoIdTipoPrato(Long idTipoPrato);
 }
