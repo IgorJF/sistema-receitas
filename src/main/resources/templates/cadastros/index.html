@@ -118,15 +118,14 @@
         </div>
 
         <div class="col-md-6 col-xl-3">
-            <div class="stat-card cadastro-card cadastro-em-breve">
-                <div class="stat-icon"><i class="bi bi-egg-fried"></i></div>
-                <div class="stat-number" th:text="${qtdTiposPrato}">0</div>
-                <div class="fw-semibold">
-                    Tipos de prato
-                    <span class="badge text-bg-light border ms-1">Em breve</span>
+            <a th:href="@{/tipos-prato}" class="text-decoration-none text-dark">
+                <div class="stat-card cadastro-card">
+                    <div class="stat-icon"><i class="bi bi-egg-fried"></i></div>
+                    <div class="stat-number" th:text="${qtdTiposPrato}">0</div>
+                    <div class="fw-semibold">Tipos de prato</div>
+                    <div class="stat-label">Classificam as receitas (ex.: Sobremesa, Sopa)</div>
                 </div>
-                <div class="stat-label">Classificam as receitas (ex.: Sobremesa, Sopa)</div>
-            </div>
+            </a>
         </div>
 
         <div class="col-md-6 col-xl-3">

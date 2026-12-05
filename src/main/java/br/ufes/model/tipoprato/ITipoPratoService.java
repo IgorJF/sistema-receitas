@@ -9,4 +9,5 @@ public interface ITipoPratoService {
     TipoPratoDTO salvar(TipoPratoDTO dto);
     TipoPratoDTO atualizar(TipoPratoDTO dto);
     void excluir(Long idTipoPrato);
+    long contarReceitas(Long idTipoPrato);
 }

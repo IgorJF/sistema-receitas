@@ -125,6 +125,13 @@ public class TipoPratoServiceImpl implements ITipoPratoService {
         tipoPratoRepository.delete(tipoOpt.get());
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public long contarReceitas(Long idTipoPrato) {
+
+        return receitaRepository.countByTipoPratoIdTipoPrato(idTipoPrato);
+    }
+
     private void validar(TipoPratoDTO dto) {
 
         if (dto.getNomeTipoPrato() == null || dto.getNomeTipoPrato().isBlank()) {
