@@ -86,6 +86,8 @@ public class ReceitaServiceImpl implements IReceitaService {
     @Transactional
     public ReceitaDTO salvar(ReceitaDTO dto) {
 
+        validar(dto);
+
         Receita receita = new Receita();
 
         Optional<Usuario> autorOpt =
@@ -105,7 +107,7 @@ public class ReceitaServiceImpl implements IReceitaService {
         receita.setAutor(autorOpt.get());
         receita.setTipoPrato(tipoOpt.get());
 
-        receita.setTituloReceita(dto.getTituloReceita());
+        receita.setTituloReceita(dto.getTituloReceita().trim());
         receita.setDescricaoReceita(dto.getDescricaoReceita());
         receita.setTempoPreparoMin(dto.getTempoPreparoMin());
         receita.setRendimentoQtd(dto.getRendimentoQtd());
@@ -157,6 +159,8 @@ public class ReceitaServiceImpl implements IReceitaService {
     @Transactional
     public ReceitaDTO atualizar(ReceitaDTO dto) {
 
+        validar(dto);
+
         Optional<Receita> receitaOpt =
                 receitaRepository.findById(dto.getIdReceita());
 
@@ -175,7 +179,7 @@ public class ReceitaServiceImpl implements IReceitaService {
 
         receita.setTipoPrato(tipoOpt.get());
 
-        receita.setTituloReceita(dto.getTituloReceita());
+        receita.setTituloReceita(dto.getTituloReceita().trim());
         receita.setDescricaoReceita(dto.getDescricaoReceita());
         receita.setTempoPreparoMin(dto.getTempoPreparoMin());
         receita.setRendimentoQtd(dto.getRendimentoQtd());
@@ -184,7 +188,7 @@ public class ReceitaServiceImpl implements IReceitaService {
 
         if (dto.getTagIds() != null) {
             List<Tag> tags = tagRepository.findAllById(dto.getTagIds());
-            receita.setTags(tags);
+            receita.setTags(new ArrayList<>(tags));
         }
 
         Receita atualizada = receitaRepository.save(receita);
@@ -203,7 +207,51 @@ public class ReceitaServiceImpl implements IReceitaService {
             throw new IllegalArgumentException("Receita não encontrada.");
         }
 
-        receitaRepository.delete(receitaOpt.get());
+        Receita receita = receitaOpt.get();
+
+        // Remove a receita dos livros antes de excluir, para manter os livros consistentes
+        for (LivroReceita livro : livroRepository.findByReceitasIdReceita(idReceita)) {
+            livro.getReceitas().remove(receita);
+            livroRepository.save(livro);
+        }
+
+        receitaRepository.delete(receita);
+    }
+
+    private void validar(ReceitaDTO dto) {
+
+        if (dto.getTituloReceita() == null || dto.getTituloReceita().isBlank()) {
+            throw new IllegalArgumentException("O título da receita é obrigatório.");
+        }
+
+        if (dto.getTituloReceita().trim().length() > 150) {
+            throw new IllegalArgumentException(
+                    "O título da receita deve ter no máximo 150 caracteres.");
+        }
+
+        if (dto.getIdTipoPrato() == null) {
+            throw new IllegalArgumentException("Selecione o tipo de prato.");
+        }
+
+        if (dto.getTempoPreparoMin() != null && dto.getTempoPreparoMin() <= 0) {
+            throw new IllegalArgumentException(
+                    "O tempo de preparo deve ser maior que zero.");
+        }
+
+        if (dto.getRendimentoQtd() != null && dto.getRendimentoQtd() <= 0) {
+            throw new IllegalArgumentException(
+                    "O rendimento deve ser maior que zero.");
+        }
+
+        if (dto.getRendimentoUnidade() != null && dto.getRendimentoUnidade().length() > 30) {
+            throw new IllegalArgumentException(
+                    "A unidade de rendimento deve ter no máximo 30 caracteres.");
+        }
+
+        if (dto.getUrlImagem() != null && dto.getUrlImagem().length() > 255) {
+            throw new IllegalArgumentException(
+                    "A URL da imagem deve ter no máximo 255 caracteres.");
+        }
     }
 
     private ReceitaDTO toDTO(Receita receita) {

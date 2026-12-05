@@ -202,7 +202,7 @@
                     </span>
                 </span>
 
-                <a th:href="@{/receitas/nova}" class="btn btn-outline-success btn-sm">
+                <a th:href="@{/receitas/nova(idLivro=${livro.idLivro})}" class="btn btn-outline-success btn-sm">
                     <i class="bi bi-plus-lg"></i>
                     Cadastrar receita
                 </a>
@@ -214,7 +214,15 @@
 
     <!-- RECEITAS DO LIVRO -->
     <section class="mb-4">
-        <h5 class="section-title mb-3">Receitas deste livro</h5>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="section-title mb-0">Receitas deste livro</h5>
+
+            <a th:href="@{/receitas/nova(idLivro=${livro.idLivro})}"
+               class="btn btn-success btn-sm">
+                <i class="bi bi-plus-lg"></i>
+                Nova receita neste livro
+            </a>
+        </div>
 
         <div class="recipe-list">
 
@@ -243,10 +251,10 @@
                     </div>
 
                     <div class="d-flex gap-2">
-                        <a th:href="@{/receitas/editar/{id}(id=${receita.idReceita})}"
+                        <a th:href="@{/receitas/{id}(id=${receita.idReceita})}"
                            class="btn btn-outline-secondary btn-sm">
-                            <i class="bi bi-pencil"></i>
-                            Editar
+                            <i class="bi bi-eye"></i>
+                            Ver
                         </a>
 
                         <button type="button"

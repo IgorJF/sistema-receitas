@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${receita.idReceita == null} ? 'Nova Receita - Acervo Culinário' : 'Editar Receita - Acervo Culinário'">
+        Receita - Acervo Culinário
+    </title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" th:href="@{/assets/css/home.css}">
+</head>
+
+<body>
+
+<!-- MENU LATERAL -->
+<aside class="sidebar">
+
+    <div class="brand">
+        <i class="bi bi-journal-richtext text-success"></i>
+        Acervo Culinário
+    </div>
+
+    <nav>
+        <a th:href="@{/home}">
+            <i class="bi bi-house"></i>
+            Início
+        </a>
+
+        <a th:href="@{/livros}">
+            <i class="bi bi-book"></i>
+            Livros de Receitas
+        </a>
+
+        <a th:href="@{/receitas}" class="active">
+            <i class="bi bi-journal-text"></i>
+            Receitas
+        </a>
+
+        <a th:href="@{/ingredientes}">
+            <i class="bi bi-basket"></i>
+            Ingredientes
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <img th:if="${usuario.urlAvatar != null and !#strings.isEmpty(usuario.urlAvatar)}"
+                 th:src="${usuario.urlAvatar}"
+                 class="avatar avatar-sm"
+                 alt="Avatar">
+            <div th:unless="${usuario.urlAvatar != null and !#strings.isEmpty(usuario.urlAvatar)}"
+                 class="avatar avatar-sm avatar-inicial"
+                 th:text="${#strings.toUpperCase(#strings.substring(usuario.nomeUsuario, 0, 1))}">
+                U
+            </div>
+            <div>
+                <div class="fw-semibold small"
+                     th:text="${usuario.nomeUsuario}">
+                    Usuário
+                </div>
+                <div class="text-secondary" style="font-size: 11px;">
+                    Minha conta
+                </div>
+            </div>
+        </div>
+
+        <a th:href="@{/logout}">
+            <i class="bi bi-box-arrow-left"></i>
+            Sair
+        </a>
+    </div>
+
+</aside>
+
+
+<!-- CONTEÚDO PRINCIPAL -->
+<main class="main-content">
+
+    <!-- CABEÇALHO -->
+    <div class="mb-4">
+        <a th:href="${livroDestino != null} ? @{/livros/{id}(id=${livroDestino.idLivro})} : @{/receitas}"
+           class="text-success text-decoration-none small">
+            <i class="bi bi-arrow-left"></i>
+            <span th:text="${livroDestino != null} ? 'Voltar para o livro' : 'Voltar para receitas'">
+                Voltar para receitas
+            </span>
+        </a>
+
+        <h2 class="page-title mt-2 mb-1"
+            th:text="${receita.idReceita == null} ? 'Nova Receita' : 'Editar Receita'">
+            Nova Receita
+        </h2>
+        <small class="text-secondary">
+            Campos marcados com <span class="text-danger">*</span> são obrigatórios
+        </small>
+    </div>
+
+
+    <!-- MENSAGENS -->
+    <div th:if="${erro}"
+         class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle"></i>
+        <span th:text="${erro}">Erro</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${livroDestino != null}" class="alert alert-success small">
+        <i class="bi bi-book"></i>
+        Esta receita será adicionada ao livro
+        <strong th:text="${livroDestino.nomeLivro}">Livro</strong>.
+    </div>
+
+    <div th:if="${tiposPrato.isEmpty()}" class="alert alert-warning small">
+        <i class="bi bi-exclamation-circle"></i>
+        Não há tipos de prato cadastrados. Cadastre um tipo de prato antes de criar receitas.
+    </div>
+
+
+    <form th:action="${receita.idReceita != null} ? @{/receitas/atualizar}
+                     : (${livroDestino != null} ? @{/receitas/salvar-no-livro/{id}(id=${livroDestino.idLivro})}
+                     : @{/receitas/salvar})"
+          th:object="${receita}"
+          method="post"
+          id="formReceita">
+
+        <input type="hidden" th:field="*{idReceita}">
+
+        <div class="row g-4">
+
+            <!-- DADOS PRINCIPAIS -->
+            <div class="col-lg-8">
+                <div class="form-card">
+
+                    <h6 class="fw-semibold mb-3">Informações da receita</h6>
+
+                    <div class="mb-3">
+                        <label for="tituloReceita" class="form-label">
+                            Título <span class="text-danger">*</span>
+                        </label>
+                        <input type="text"
+                               th:field="*{tituloReceita}"
+                               class="form-control"
+                               maxlength="150"
+                               placeholder="Ex.: Bolo de cenoura com cobertura"
+                               required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="idTipoPrato" class="form-label">
+                            Tipo de prato <span class="text-danger">*</span>
+                        </label>
+                        <select th:field="*{idTipoPrato}" class="form-select" required>
+                            <option value="">Selecione...</option>
+                            <option th:each="tipo : ${tiposPrato}"
+                                    th:value="${tipo.idTipoPrato}"
+                                    th:text="${tipo.nomeTipoPrato}">
+                                Tipo
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label for="tempoPreparoMin" class="form-label">Tempo de preparo</label>
+                            <div class="input-group">
+                                <input type="number"
+                                       th:field="*{tempoPreparoMin}"
+                                       class="form-control"
+                                       min="1"
+                                       placeholder="40">
+                                <span class="input-group-text">min</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="rendimentoQtd" class="form-label">Rendimento</label>
+                            <input type="number"
+                                   th:field="*{rendimentoQtd}"
+                                   class="form-control"
+                                   min="1"
+                                   placeholder="8">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="rendimentoUnidade" class="form-label">Unidade</label>
+                            <input type="text"
+                                   th:field="*{rendimentoUnidade}"
+                                   class="form-control"
+                                   maxlength="30"
+                                   list="sugestoesUnidade"
+                                   placeholder="porções">
+                            <datalist id="sugestoesUnidade">
+                                <option value="porções"></option>
+                                <option value="fatias"></option>
+                                <option value="pessoas"></option>
+                                <option value="unidades"></option>
+                                <option value="copos"></option>
+                            </datalist>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="descricaoReceita" class="form-label">Descrição / modo de preparo</label>
+                        <textarea th:field="*{descricaoReceita}"
+                                  class="form-control"
+                                  rows="8"
+                                  placeholder="Descreva a receita e o passo a passo do preparo..."></textarea>
+                    </div>
+
+                    <div class="mb-1">
+                        <label for="urlImagem" class="form-label">URL da imagem</label>
+                        <input type="url"
+                               th:field="*{urlImagem}"
+                               class="form-control"
+                               maxlength="255"
+                               placeholder="https://...">
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- LATERAL: IMAGEM E TAGS -->
+            <div class="col-lg-4">
+
+                <div class="book-card mb-4">
+                    <div class="book-cover book-cover-lg">
+                        <img id="previewImg"
+                             th:src="${receita.urlImagem}"
+                             th:classappend="${receita.urlImagem == null or #strings.isEmpty(receita.urlImagem)} ? 'd-none'"
+                             alt="Imagem da receita">
+                        <i id="previewIcone"
+                           class="bi bi-journal-text"
+                           th:classappend="${receita.urlImagem != null and !#strings.isEmpty(receita.urlImagem)} ? 'd-none'"></i>
+                    </div>
+                    <div class="book-info">
+                        <small class="text-secondary">Pré-visualização da imagem</small>
+                    </div>
+                </div>
+
+                <div class="form-card">
+                    <h6 class="fw-semibold mb-3">Tags</h6>
+
+                    <div th:if="${tags.isEmpty()}" class="text-secondary small">
+                        Nenhuma tag cadastrada.
+                    </div>
+
+                    <input type="text"
+                           id="buscaTag"
+                           class="form-control form-control-sm mb-2"
+                           placeholder="Filtrar tags..."
+                           th:unless="${tags.isEmpty()}">
+
+                    <div class="tag-options">
+                        <div class="form-check tag-option"
+                             th:each="tag : ${tags}"
+                             th:attr="data-nome=${#strings.toLowerCase(tag.nomeTag)}">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   th:field="*{tagIds}"
+                                   th:value="${tag.idTag}">
+                            <label class="form-check-label small"
+                                   th:for="${#ids.prev('tagIds')}"
+                                   th:text="${tag.nomeTag}">
+                                tag
+                            </label>
+                        </div>
+                    </div>
+
+                    <small class="text-secondary d-block mt-2">
+                        <span id="qtdTags">0</span> tag(s) selecionada(s)
+                    </small>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- AÇÕES -->
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-success" th:disabled="${tiposPrato.isEmpty()}">
+                <i class="bi bi-check-lg"></i>
+                <span th:text="${receita.idReceita == null} ? 'Cadastrar receita' : 'Salvar alterações'">
+                    Cadastrar receita
+                </span>
+            </button>
+
+            <a th:href="${receita.idReceita != null} ? @{/receitas/{id}(id=${receita.idReceita})}
+                        : (${livroDestino != null} ? @{/livros/{id}(id=${livroDestino.idLivro})} : @{/receitas})"
+               class="btn btn-outline-secondary btn-cancelar">
+                Cancelar
+            </a>
+        </div>
+
+    </form>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    const form = document.getElementById('formReceita');
+    const titulo = document.getElementById('tituloReceita');
+    const imagem = document.getElementById('urlImagem');
+    const previewImg = document.getElementById('previewImg');
+    const previewIcone = document.getElementById('previewIcone');
+    const buscaTag = document.getElementById('buscaTag');
+
+    let alterado = false;
+
+    // Pré-visualização da imagem
+    imagem.addEventListener('input', function () {
+        const url = imagem.value.trim();
+        previewImg.classList.toggle('d-none', !url);
+        previewIcone.classList.toggle('d-none', !!url);
+        if (url) previewImg.src = url;
+    });
+
+    previewImg.addEventListener('error', function () {
+        previewImg.classList.add('d-none');
+        previewIcone.classList.remove('d-none');
+    });
+
+    // Contador de tags selecionadas
+    function contarTags() {
+        document.getElementById('qtdTags').textContent =
+            document.querySelectorAll('.tag-option input:checked').length;
+    }
+
+    document.querySelectorAll('.tag-option input').forEach(function (check) {
+        check.addEventListener('change', contarTags);
+    });
+
+    // Filtro de tags
+    if (buscaTag) {
+        buscaTag.addEventListener('input', function () {
+            const termo = buscaTag.value.trim().toLowerCase();
+            document.querySelectorAll('.tag-option').forEach(function (opcao) {
+                opcao.classList.toggle('d-none', !opcao.dataset.nome.includes(termo));
+            });
+        });
+    }
+
+    form.addEventListener('input', function (e) {
+        if (e.target !== buscaTag) alterado = true;
+    });
+
+    // Validações antes de enviar
+    form.addEventListener('submit', function (e) {
+        if (!titulo.value.trim()) {
+            e.preventDefault();
+            titulo.classList.add('is-invalid');
+            titulo.focus();
+            return;
+        }
+        alterado = false;
+    });
+
+    // Avisa antes de sair com alterações não salvas
+    document.querySelector('.btn-cancelar').addEventListener('click', function (e) {
+        if (alterado && !confirm('Existem alterações não salvas. Deseja realmente sair?')) {
+            e.preventDefault();
+        }
+    });
+
+    contarTags();
+</script>
+
+</body>
+</html>
