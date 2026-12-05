@@ -2,35 +2,122 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="pt-br">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Sistema de Receitas</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-<div class="container mt-5" style="max-width: 420px;">
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <h4 class="card-title mb-3">Entrar</h4>
 
-            <div th:if="${param.cadastrado}" class="alert alert-success">Conta criada com sucesso. Faça login.</div>
-            <div th:if="${erro}" class="alert alert-danger" th:text="${erro}"></div>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" th:href="@{/assets/css/acesso.css}">
+</head>
+<body class="acesso">
+
+<div class="acesso-container">
+
+    <!-- LADO DA FOTO -->
+    <section class="acesso-foto"
+             style="--foto-acesso: url('https://cdn.dummyjson.com/recipe-images/8.webp');">
+
+        <div class="acesso-marca">
+            <i class="bi bi-journal-richtext"></i>
+            Acervo Culinário
+        </div>
+
+        <div class="acesso-chamada">
+            <h1>Suas receitas favoritas, organizadas em um só lugar.</h1>
+            <p>Monte seus livros de receitas, registre o passo a passo e nunca mais perca aquela receita de família.</p>
+
+            <ul class="acesso-destaques">
+                <li><i class="bi bi-book"></i> Livros de receitas personalizados</li>
+                <li><i class="bi bi-list-ol"></i> Ingredientes e modo de preparo passo a passo</li>
+                <li><i class="bi bi-tags"></i> Tags e tipos de prato para encontrar tudo rápido</li>
+            </ul>
+        </div>
+
+        <div class="acesso-rodape">UFES · Banco de Dados</div>
+    </section>
+
+
+    <!-- LADO DO FORMULÁRIO -->
+    <section class="acesso-form">
+        <div class="acesso-caixa">
+
+            <h2>Bem-vindo de volta</h2>
+            <p class="text-secondary mb-4">Entre com seu e-mail e senha para acessar suas receitas.</p>
+
+            <div th:if="${param.cadastrado}" class="alert alert-success">
+                <i class="bi bi-check-circle"></i>
+                Conta criada com sucesso. Faça login.
+            </div>
+
+            <div th:if="${erro}" class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle"></i>
+                <span th:text="${erro}">Erro</span>
+            </div>
 
             <form th:action="@{/login}" method="post">
                 <div class="mb-3">
-                    <label class="form-label">E-mail</label>
-                    <input type="email" name="emailUsuario" class="form-control" required>
+                    <label for="emailUsuario" class="form-label">E-mail</label>
+                    <input type="email"
+                           name="emailUsuario"
+                           id="emailUsuario"
+                           class="form-control"
+                           placeholder="voce@exemplo.com"
+                           th:value="${emailDigitado}"
+                           autocomplete="email"
+                           required
+                           autofocus>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label">Senha</label>
-                    <input type="password" name="senhaUsuario" class="form-control" required>
+
+                <div class="mb-4">
+                    <label for="senhaUsuario" class="form-label">Senha</label>
+                    <div class="input-group">
+                        <input type="password"
+                               name="senhaUsuario"
+                               id="senhaUsuario"
+                               class="form-control"
+                               placeholder="Sua senha"
+                               autocomplete="current-password"
+                               required>
+                        <button type="button"
+                                class="btn btn-outline-secondary btn-mostrar-senha"
+                                data-alvo="senhaUsuario"
+                                title="Mostrar senha">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
                 </div>
-                <button type="submit" class="btn btn-primary w-100">Entrar</button>
+
+                <button type="submit" class="btn btn-success w-100">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    Entrar
+                </button>
             </form>
 
-            <div class="mt-3 text-center">
-                <a th:href="@{/cadastro}">Criar nova conta</a>
-            </div>
+            <p class="text-center text-secondary mt-4 mb-0">
+                Ainda não tem conta?
+                <a th:href="@{/cadastro}" class="text-success fw-semibold text-decoration-none">Criar nova conta</a>
+            </p>
         </div>
-    </div>
+    </section>
+
 </div>
+
+<script>
+    // Mostrar / ocultar senha
+    document.querySelectorAll('.btn-mostrar-senha').forEach(function (botao) {
+        botao.addEventListener('click', function () {
+            const campo = document.getElementById(botao.dataset.alvo);
+            const mostrar = campo.type === 'password';
+
+            campo.type = mostrar ? 'text' : 'password';
+            botao.title = mostrar ? 'Ocultar senha' : 'Mostrar senha';
+            botao.querySelector('i').className = mostrar ? 'bi bi-eye-slash' : 'bi bi-eye';
+        });
+    });
+</script>
+
 </body>
 </html>

@@ -2,38 +2,160 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="pt-br">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cadastro - Sistema de Receitas</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" th:href="@{/assets/css/acesso.css}">
 </head>
-<body class="bg-light">
-<div class="container mt-5" style="max-width: 450px;">
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <h4 class="card-title mb-3">Criar Conta</h4>
+<body class="acesso">
 
-            <div th:if="${erro}" class="alert alert-danger" th:text="${erro}"></div>
+<div class="acesso-container">
 
-            <form th:action="@{/cadastro}" th:object="${usuario}" method="post">
+    <!-- LADO DA FOTO -->
+    <section class="acesso-foto"
+             style="--foto-acesso: url('https://cdn.dummyjson.com/recipe-images/10.webp');">
+
+        <div class="acesso-marca">
+            <i class="bi bi-journal-richtext"></i>
+            Acervo Culinário
+        </div>
+
+        <div class="acesso-chamada">
+            <h1>Comece hoje o seu caderno de receitas digital.</h1>
+            <p>Crie sua conta gratuita e guarde suas receitas, ingredientes e livros em um só lugar.</p>
+
+            <ul class="acesso-destaques">
+                <li><i class="bi bi-journal-plus"></i> Cadastre receitas com fotos e tags</li>
+                <li><i class="bi bi-basket"></i> Use os ingredientes do sistema ou crie os seus</li>
+                <li><i class="bi bi-person-circle"></i> Personalize seu perfil com sua foto</li>
+            </ul>
+        </div>
+
+        <div class="acesso-rodape">UFES · Banco de Dados</div>
+    </section>
+
+
+    <!-- LADO DO FORMULÁRIO -->
+    <section class="acesso-form">
+        <div class="acesso-caixa">
+
+            <h2>Criar conta</h2>
+            <p class="text-secondary mb-4">Preencha os dados abaixo para começar.</p>
+
+            <div th:if="${erro}" class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle"></i>
+                <span th:text="${erro}">Erro</span>
+            </div>
+
+            <form th:action="@{/cadastro}" th:object="${usuario}" method="post" id="formCadastro">
                 <div class="mb-3">
-                    <label class="form-label">Nome</label>
-                    <input type="text" th:field="*{nomeUsuario}" class="form-control" maxlength="120" required>
+                    <label for="nomeUsuario" class="form-label">Nome</label>
+                    <input type="text"
+                           th:field="*{nomeUsuario}"
+                           class="form-control"
+                           maxlength="120"
+                           placeholder="Seu nome"
+                           autocomplete="name"
+                           required
+                           autofocus>
                 </div>
+
                 <div class="mb-3">
-                    <label class="form-label">E-mail</label>
-                    <input type="email" th:field="*{emailUsuario}" class="form-control" maxlength="180" required>
+                    <label for="emailUsuario" class="form-label">E-mail</label>
+                    <input type="email"
+                           th:field="*{emailUsuario}"
+                           class="form-control"
+                           maxlength="180"
+                           placeholder="voce@exemplo.com"
+                           autocomplete="email"
+                           required>
                 </div>
+
                 <div class="mb-3">
-                    <label class="form-label">Senha</label>
-                    <input type="password" th:field="*{senhaUsuario}" class="form-control" maxlength="255" required>
+                    <label for="senhaUsuario" class="form-label">Senha</label>
+                    <div class="input-group">
+                        <input type="password"
+                               th:field="*{senhaUsuario}"
+                               class="form-control"
+                               maxlength="255"
+                               placeholder="Crie uma senha"
+                               autocomplete="new-password"
+                               required>
+                        <button type="button"
+                                class="btn btn-outline-secondary btn-mostrar-senha"
+                                data-alvo="senhaUsuario"
+                                title="Mostrar senha">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
                 </div>
-                <button type="submit" class="btn btn-success w-100">Cadastrar</button>
+
+                <div class="mb-4">
+                    <label for="confirmarSenha" class="form-label">Confirmar senha</label>
+                    <input type="password"
+                           id="confirmarSenha"
+                           class="form-control"
+                           maxlength="255"
+                           placeholder="Repita a senha"
+                           autocomplete="new-password"
+                           required>
+                    <div class="invalid-feedback">As senhas não conferem.</div>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100">
+                    <i class="bi bi-person-plus"></i>
+                    Cadastrar
+                </button>
             </form>
 
-            <div class="mt-3 text-center">
-                <a th:href="@{/login}">Já tenho conta</a>
-            </div>
+            <p class="text-center text-secondary mt-4 mb-0">
+                Já tem uma conta?
+                <a th:href="@{/login}" class="text-success fw-semibold text-decoration-none">Entrar</a>
+            </p>
         </div>
-    </div>
+    </section>
+
 </div>
+
+<script>
+    // Mostrar / ocultar senha
+    document.querySelectorAll('.btn-mostrar-senha').forEach(function (botao) {
+        botao.addEventListener('click', function () {
+            const campo = document.getElementById(botao.dataset.alvo);
+            const mostrar = campo.type === 'password';
+
+            campo.type = mostrar ? 'text' : 'password';
+            botao.title = mostrar ? 'Ocultar senha' : 'Mostrar senha';
+            botao.querySelector('i').className = mostrar ? 'bi bi-eye-slash' : 'bi bi-eye';
+        });
+    });
+
+    // As duas senhas precisam ser iguais
+    const senha = document.getElementById('senhaUsuario');
+    const confirmar = document.getElementById('confirmarSenha');
+
+    function conferirSenhas() {
+        const diferentes = confirmar.value !== '' && confirmar.value !== senha.value;
+        confirmar.classList.toggle('is-invalid', diferentes);
+        return !diferentes;
+    }
+
+    senha.addEventListener('input', conferirSenhas);
+    confirmar.addEventListener('input', conferirSenhas);
+
+    document.getElementById('formCadastro').addEventListener('submit', function (e) {
+        if (!conferirSenhas() || confirmar.value !== senha.value) {
+            e.preventDefault();
+            confirmar.classList.add('is-invalid');
+            confirmar.focus();
+        }
+    });
+</script>
+
 </body>
 </html>

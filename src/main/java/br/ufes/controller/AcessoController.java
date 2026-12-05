@@ -56,6 +56,7 @@ public class AcessoController {
             return "redirect:/home";
         }
         model.addAttribute("erro", "E-mail ou senha inválidos.");
+        model.addAttribute("emailDigitado", emailUsuario);
         return "login";
     }
 

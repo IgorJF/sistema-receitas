@@ -1,0 +1,150 @@
+/* TELAS DE LOGIN E CADASTRO: foto de um lado, formulário do outro */
+
+body.acesso {
+    margin: 0;
+    min-height: 100vh;
+    background: #f7f8fa;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.acesso-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* LADO DA FOTO */
+.acesso-foto {
+    flex: 1 1 55%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 48px;
+    color: #fff;
+    /* Se a foto não carregar, fica só o degradê verde */
+    background-color: #146c43;
+    background-image:
+        linear-gradient(160deg, rgba(20, 108, 67, 0.55) 0%, rgba(10, 40, 25, 0.85) 100%),
+        var(--foto-acesso);
+    background-size: cover;
+    background-position: center;
+}
+
+.acesso-marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.acesso-chamada h1 {
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.15;
+    max-width: 520px;
+    margin-bottom: 14px;
+}
+
+.acesso-chamada p {
+    font-size: 17px;
+    max-width: 480px;
+    opacity: 0.9;
+    margin-bottom: 28px;
+}
+
+.acesso-destaques {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.acesso-destaques li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+}
+
+.acesso-destaques i {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.acesso-rodape {
+    font-size: 13px;
+    opacity: 0.75;
+}
+
+/* LADO DO FORMULÁRIO */
+.acesso-form {
+    flex: 1 1 45%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    background: #fff;
+}
+
+.acesso-caixa {
+    width: 100%;
+    max-width: 400px;
+}
+
+.acesso-caixa h2 {
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.acesso-caixa .form-control {
+    padding: 11px 14px;
+}
+
+.acesso-caixa .input-group .btn {
+    border-color: #dee2e6;
+}
+
+.acesso-caixa .btn-success {
+    padding: 11px;
+    font-weight: 600;
+}
+
+.acesso-marca-mobile {
+    display: none;
+}
+
+/* CELULAR / TELA ESTREITA: foto vira uma faixa no topo */
+@media (max-width: 900px) {
+    .acesso-container {
+        flex-direction: column;
+    }
+
+    .acesso-foto {
+        flex: 0 0 auto;
+        min-height: 190px;
+        padding: 24px;
+    }
+
+    .acesso-chamada h1 {
+        font-size: 26px;
+    }
+
+    .acesso-chamada p,
+    .acesso-destaques,
+    .acesso-rodape {
+        display: none;
+    }
+
+    .acesso-form {
+        align-items: flex-start;
+        padding: 32px 20px;
+    }
+}
