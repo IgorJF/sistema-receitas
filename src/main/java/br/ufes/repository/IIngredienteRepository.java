@@ -13,6 +13,13 @@ public interface IIngredienteRepository extends JpaRepository<Ingrediente, Long>
 
     long countByCategoriaIdCategoria(Long idCategoria);
 
+    @Query("SELECT COUNT(i) FROM Ingrediente i LEFT JOIN i.dono dono "
+            + "WHERE i.categoria.idCategoria = :idCategoria "
+            + "AND (dono.idUsuario = :idUsuario OR dono IS NULL)")
+    long countVisiveisPorCategoria(
+            @Param("idCategoria") Long idCategoria,
+            @Param("idUsuario") Long idUsuario);
+
     @Query("SELECT i FROM Ingrediente i LEFT JOIN i.dono dono "
             + "WHERE LOWER(i.nomeIngrediente) = LOWER(:nome) "
             + "AND (dono.idUsuario = :idUsuario OR dono IS NULL)")

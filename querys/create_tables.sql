@@ -14,10 +14,15 @@ CREATE TABLE usuario (
 -- 2. TIPO_PRATO
 CREATE TABLE tipo_prato (
     idTipoPrato INTEGER AUTO_INCREMENT,
+    idDono INTEGER NULL,
     nomeTipoPrato VARCHAR(60) NOT NULL,
 
     CONSTRAINT pk_tipo_prato PRIMARY KEY (idTipoPrato),
-    CONSTRAINT uk_tipo_prato_nome UNIQUE (nomeTipoPrato)
+    CONSTRAINT uk_tipo_prato_nome UNIQUE (nomeTipoPrato, idDono),
+
+    CONSTRAINT fk_tipo_prato_usuario
+        FOREIGN KEY (idDono)
+        REFERENCES usuario(idUsuario)
 );
 
 -- 3. RECEITA
@@ -63,10 +68,15 @@ CREATE TABLE livro_receita (
 -- 5. TAG
 CREATE TABLE tag (
     idTag INTEGER AUTO_INCREMENT,
+    idDono INTEGER NULL,
     nomeTag VARCHAR(50) NOT NULL,
 
     CONSTRAINT pk_tag PRIMARY KEY (idTag),
-    CONSTRAINT uk_tag_nome UNIQUE (nomeTag)
+    CONSTRAINT uk_tag_nome UNIQUE (nomeTag, idDono),
+
+    CONSTRAINT fk_tag_usuario
+        FOREIGN KEY (idDono)
+        REFERENCES usuario(idUsuario)
 );
 
 -- 6. RECEITA_TAG
@@ -90,10 +100,15 @@ CREATE TABLE receita_tag (
 -- 7. CATEGORIA_INGREDIENTE
 CREATE TABLE categoria_ingrediente (
     idCategoria INTEGER AUTO_INCREMENT,
+    idDono INTEGER NULL,
     nomeCategoria VARCHAR(60) NOT NULL,
 
     CONSTRAINT pk_categoria_ingrediente PRIMARY KEY (idCategoria),
-    CONSTRAINT uk_categoria_ingrediente_nome UNIQUE (nomeCategoria)
+    CONSTRAINT uk_categoria_ingrediente_nome UNIQUE (nomeCategoria, idDono),
+
+    CONSTRAINT fk_categoria_ingrediente_usuario
+        FOREIGN KEY (idDono)
+        REFERENCES usuario(idUsuario)
 );
 
 -- 8. INGREDIENTE
@@ -117,11 +132,16 @@ CREATE TABLE ingrediente (
 -- 9. UNIDADE_MEDIDA
 CREATE TABLE unidade_medida (
     idUnidade INTEGER AUTO_INCREMENT,
+    idDono INTEGER NULL,
     nomeUnidade VARCHAR(40) NOT NULL,
     siglaUnidade VARCHAR(15) NOT NULL,
 
     CONSTRAINT pk_unidade_medida PRIMARY KEY (idUnidade),
-    CONSTRAINT uk_unidade_medida_sigla UNIQUE (siglaUnidade)
+    CONSTRAINT uk_unidade_medida_sigla UNIQUE (siglaUnidade, idDono),
+
+    CONSTRAINT fk_unidade_medida_usuario
+        FOREIGN KEY (idDono)
+        REFERENCES usuario(idUsuario)
 );
 
 -- 10. RECEITA_INGREDIENTE

@@ -80,8 +80,9 @@ public class ReceitaController {
         List<ReceitaDTO> receitas =
                 receitaService.listarPorAutor(logado.getIdUsuario());
 
-        List<TipoPratoDTO> tiposPrato = tipoPratoService.listarTodos();
-        List<TagDTO> tags = tagService.listarTodos();
+        List<TipoPratoDTO> tiposPrato =
+                tipoPratoService.listarVisiveisParaUsuario(logado.getIdUsuario());
+        List<TagDTO> tags = tagService.listarVisiveisParaUsuario(logado.getIdUsuario());
 
         model.addAttribute("usuario", logado);
         model.addAttribute("receitas", receitas);
@@ -177,7 +178,7 @@ public class ReceitaController {
         }
 
         model.addAttribute("usuario", logado);
-        carregarDadosFormulario(model);
+        carregarDadosFormulario(model, logado.getIdUsuario());
 
         return "receitas/formulario";
     }
@@ -298,7 +299,7 @@ public class ReceitaController {
 
         model.addAttribute("usuario", logado);
         model.addAttribute("receita", receita);
-        carregarDadosFormulario(model);
+        carregarDadosFormulario(model, logado.getIdUsuario());
 
         return "receitas/formulario";
     }
@@ -412,7 +413,8 @@ public class ReceitaController {
 
         Map<Long, String> nomesCategoria = new HashMap<>();
 
-        for (CategoriaIngredienteDTO categoria : categoriaService.listarTodos()) {
+        for (CategoriaIngredienteDTO categoria :
+                categoriaService.listarVisiveisParaUsuario(idUsuario)) {
             nomesCategoria.put(categoria.getIdCategoria(), categoria.getNomeCategoria());
         }
 
@@ -436,7 +438,7 @@ public class ReceitaController {
                     a.getNomeIngrediente().compareToIgnoreCase(b.getNomeIngrediente()));
         }
 
-        List<UnidadeMedidaDTO> unidades = unidadeService.listarTodos();
+        List<UnidadeMedidaDTO> unidades = unidadeService.listarVisiveisParaUsuario(idUsuario);
         Map<Long, String> siglasUnidade = new HashMap<>();
         Map<Long, String> nomesUnidade = new HashMap<>();
 
@@ -453,10 +455,10 @@ public class ReceitaController {
         model.addAttribute("nomesUnidade", nomesUnidade);
     }
 
-    private void carregarDadosFormulario(Model model) {
+    private void carregarDadosFormulario(Model model, Long idUsuario) {
 
-        model.addAttribute("tiposPrato", tipoPratoService.listarTodos());
-        model.addAttribute("tags", tagService.listarTodos());
+        model.addAttribute("tiposPrato", tipoPratoService.listarVisiveisParaUsuario(idUsuario));
+        model.addAttribute("tags", tagService.listarVisiveisParaUsuario(idUsuario));
     }
 
     private Map<Long, String> mapearTiposPrato(List<TipoPratoDTO> tiposPrato) {

@@ -2,6 +2,7 @@ package br.ufes.model.categoriaingrediente;
 
 public class CategoriaIngredienteDTO {
     private Long idCategoria;
+    private Long idDono;
     private String nomeCategoria;
 
     public Long getIdCategoria() {
@@ -18,5 +19,13 @@ public class CategoriaIngredienteDTO {
 
     public void setNomeCategoria(String nomeCategoria) {
         this.nomeCategoria = nomeCategoria;
+    }
+
+    public Long getIdDono() {
+        return idDono;
+    }
+
+    public void setIdDono(Long idDono) {
+        this.idDono = idDono;
     }
 }

@@ -8,4 +8,5 @@ public interface IReceitaIngredienteRepository extends JpaRepository<ReceitaIngr
     List<ReceitaIngrediente> findByReceitaIdReceita(Long idReceita);
     long countByIngredienteIdIngrediente(Long idIngrediente);
     long countByUnidadeIdUnidade(Long idUnidade);
+    long countByUnidadeIdUnidadeAndReceitaAutorIdUsuario(Long idUnidade, Long idAutor);
 }

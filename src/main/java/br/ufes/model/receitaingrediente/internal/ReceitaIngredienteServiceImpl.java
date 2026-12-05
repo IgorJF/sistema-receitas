@@ -85,7 +85,7 @@ public class ReceitaIngredienteServiceImpl implements IReceitaIngredienteService
         Receita receita = receitaOpt.get();
 
         Ingrediente ingrediente = buscarIngrediente(dto.getIdIngrediente(), receita);
-        UnidadeMedida unidade = buscarUnidade(dto.getIdUnidade());
+        UnidadeMedida unidade = buscarUnidade(dto.getIdUnidade(), receita);
 
         verificarDuplicado(receita.getIdReceita(), ingrediente.getIdIngrediente(), null);
 
@@ -121,7 +121,7 @@ public class ReceitaIngredienteServiceImpl implements IReceitaIngredienteService
         Receita receita = item.getReceita();
 
         Ingrediente ingrediente = buscarIngrediente(dto.getIdIngrediente(), receita);
-        UnidadeMedida unidade = buscarUnidade(dto.getIdUnidade());
+        UnidadeMedida unidade = buscarUnidade(dto.getIdUnidade(), receita);
 
         verificarDuplicado(
                 receita.getIdReceita(),
@@ -196,7 +196,7 @@ public class ReceitaIngredienteServiceImpl implements IReceitaIngredienteService
         return ingrediente;
     }
 
-    private UnidadeMedida buscarUnidade(Long idUnidade) {
+    private UnidadeMedida buscarUnidade(Long idUnidade, Receita receita) {
 
         Optional<UnidadeMedida> unidadeOpt = unidadeRepository.findById(idUnidade);
 
@@ -204,7 +204,17 @@ public class ReceitaIngredienteServiceImpl implements IReceitaIngredienteService
             throw new IllegalArgumentException("Unidade de medida não encontrada.");
         }
 
-        return unidadeOpt.get();
+        UnidadeMedida unidade = unidadeOpt.get();
+
+        // Só pode usar unidade padrão do sistema ou do próprio autor da receita
+        if (unidade.getDono() != null
+                && !unidade.getDono().getIdUsuario()
+                        .equals(receita.getAutor().getIdUsuario())) {
+            throw new IllegalArgumentException(
+                    "Esta unidade de medida não está disponível para esta receita.");
+        }
+
+        return unidade;
     }
 
     private void verificarDuplicado(Long idReceita, Long idIngrediente, Long idIgnorar) {

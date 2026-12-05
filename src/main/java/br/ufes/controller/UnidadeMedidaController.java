@@ -36,7 +36,7 @@ public class UnidadeMedidaController {
             return "redirect:/login";
         }
 
-        List<UnidadeMedidaDTO> unidades = unidadeService.listarTodos();
+        List<UnidadeMedidaDTO> unidades = unidadeService.listarVisiveisParaUsuario(logado.getIdUsuario());
 
         // Quantidade de ingredientes de receitas que usam cada unidade (para os avisos de exclusão)
         Map<Long, Long> qtdUso = new HashMap<>();
@@ -44,7 +44,7 @@ public class UnidadeMedidaController {
         for (UnidadeMedidaDTO unidade : unidades) {
             qtdUso.put(
                     unidade.getIdUnidade(),
-                    unidadeService.contarUso(unidade.getIdUnidade()));
+                    unidadeService.contarUso(unidade.getIdUnidade(), logado.getIdUsuario()));
         }
 
         model.addAttribute("usuario", logado);
@@ -68,7 +68,7 @@ public class UnidadeMedidaController {
         }
 
         try {
-            unidadeService.salvar(dto);
+            unidadeService.salvar(dto, logado.getIdUsuario());
 
             redirectAttributes.addFlashAttribute(
                     "sucesso", "Unidade de medida cadastrada com sucesso!");
@@ -95,7 +95,7 @@ public class UnidadeMedidaController {
         }
 
         try {
-            unidadeService.atualizar(dto);
+            unidadeService.atualizar(dto, logado.getIdUsuario());
 
             redirectAttributes.addFlashAttribute(
                     "sucesso", "Unidade de medida atualizada com sucesso!");
@@ -122,7 +122,7 @@ public class UnidadeMedidaController {
         }
 
         try {
-            unidadeService.excluir(id);
+            unidadeService.excluir(id, logado.getIdUsuario());
 
             redirectAttributes.addFlashAttribute(
                     "sucesso", "Unidade de medida excluída com sucesso!");

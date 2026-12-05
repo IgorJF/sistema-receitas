@@ -54,7 +54,7 @@ public class IngredienteController {
         ingredientes.sort((a, b) ->
                 a.getNomeIngrediente().compareToIgnoreCase(b.getNomeIngrediente()));
 
-        List<CategoriaIngredienteDTO> categorias = categoriaService.listarTodos();
+        List<CategoriaIngredienteDTO> categorias = categoriaService.listarVisiveisParaUsuario(logado.getIdUsuario());
 
         Map<Long, String> nomesCategoria = new HashMap<>();
 
@@ -103,7 +103,7 @@ public class IngredienteController {
             model.addAttribute("ingrediente", new IngredienteDTO());
         }
 
-        model.addAttribute("categorias", categoriaService.listarTodos());
+        model.addAttribute("categorias", categoriaService.listarVisiveisParaUsuario(logado.getIdUsuario()));
 
         return "ingredientes/formulario";
     }
@@ -158,7 +158,7 @@ public class IngredienteController {
                         model.addAttribute("ingrediente", ingrediente);
                     }
 
-                    model.addAttribute("categorias", categoriaService.listarTodos());
+                    model.addAttribute("categorias", categoriaService.listarVisiveisParaUsuario(logado.getIdUsuario()));
                     return "ingredientes/formulario";
                 })
                 .orElseGet(() -> {

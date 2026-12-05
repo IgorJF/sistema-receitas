@@ -9,44 +9,47 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.ufes.model.categoriaingrediente.CategoriaIngredienteDTO;
 import br.ufes.model.categoriaingrediente.ICategoriaIngredienteService;
+import br.ufes.model.usuario.internal.Usuario;
 import br.ufes.repository.ICategoriaIngredienteRepository;
 import br.ufes.repository.IIngredienteRepository;
+import br.ufes.repository.IUsuarioRepository;
 
 @Service
 public class CategoriaIngredienteServiceImpl implements ICategoriaIngredienteService {
 
     private final ICategoriaIngredienteRepository categoriaRepository;
     private final IIngredienteRepository ingredienteRepository;
+    private final IUsuarioRepository usuarioRepository;
 
     public CategoriaIngredienteServiceImpl(
             ICategoriaIngredienteRepository categoriaRepository,
-            IIngredienteRepository ingredienteRepository) {
+            IIngredienteRepository ingredienteRepository,
+            IUsuarioRepository usuarioRepository) {
 
         this.categoriaRepository = categoriaRepository;
         this.ingredienteRepository = ingredienteRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<CategoriaIngredienteDTO> listarTodos() {
 
-        List<CategoriaIngrediente> categorias =
-                categoriaRepository.findAllByOrderByNomeCategoriaAsc();
-        List<CategoriaIngredienteDTO> dtos = new ArrayList<>();
+        return toDTOs(categoriaRepository.findAllByOrderByNomeCategoriaAsc());
+    }
 
-        for (CategoriaIngrediente categoria : categorias) {
-            dtos.add(toDTO(categoria));
-        }
+    @Override
+    @Transactional(readOnly = true)
+    public List<CategoriaIngredienteDTO> listarVisiveisParaUsuario(Long idUsuario) {
 
-        return dtos;
+        return toDTOs(categoriaRepository.findVisiveisParaUsuario(idUsuario));
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<CategoriaIngredienteDTO> buscarPorId(Long idCategoria) {
 
-        Optional<CategoriaIngrediente> categoriaOpt =
-                categoriaRepository.findById(idCategoria);
+        Optional<CategoriaIngrediente> categoriaOpt = categoriaRepository.findById(idCategoria);
 
         if (categoriaOpt.isPresent()) {
             return Optional.of(toDTO(categoriaOpt.get()));
@@ -57,20 +60,17 @@ public class CategoriaIngredienteServiceImpl implements ICategoriaIngredienteSer
 
     @Override
     @Transactional
-    public CategoriaIngredienteDTO salvar(CategoriaIngredienteDTO dto) {
+    public CategoriaIngredienteDTO salvar(CategoriaIngredienteDTO dto, Long idDono) {
 
-        validar(dto);
+        validar(dto, idDono);
 
-        Optional<CategoriaIngrediente> existente =
-                categoriaRepository.findByNomeCategoriaIgnoreCase(dto.getNomeCategoria().trim());
-
-        if (existente.isPresent()) {
-            throw new IllegalArgumentException("Já existe uma categoria com este nome.");
-        }
+        Usuario dono = usuarioRepository.findById(idDono)
+                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado."));
 
         CategoriaIngrediente categoria = new CategoriaIngrediente();
 
         categoria.setNomeCategoria(dto.getNomeCategoria().trim());
+        categoria.setDono(dono);
 
         CategoriaIngrediente salva = categoriaRepository.save(categoria);
 
@@ -79,26 +79,11 @@ public class CategoriaIngredienteServiceImpl implements ICategoriaIngredienteSer
 
     @Override
     @Transactional
-    public CategoriaIngredienteDTO atualizar(CategoriaIngredienteDTO dto) {
+    public CategoriaIngredienteDTO atualizar(CategoriaIngredienteDTO dto, Long idDono) {
 
-        validar(dto);
+        CategoriaIngrediente categoria = categoriaDoDono(dto.getIdCategoria(), idDono);
 
-        Optional<CategoriaIngrediente> categoriaOpt =
-                categoriaRepository.findById(dto.getIdCategoria());
-
-        if (categoriaOpt.isEmpty()) {
-            throw new IllegalArgumentException("Categoria não encontrada.");
-        }
-
-        Optional<CategoriaIngrediente> existente =
-                categoriaRepository.findByNomeCategoriaIgnoreCase(dto.getNomeCategoria().trim());
-
-        if (existente.isPresent()
-                && !existente.get().getIdCategoria().equals(dto.getIdCategoria())) {
-            throw new IllegalArgumentException("Já existe uma categoria com este nome.");
-        }
-
-        CategoriaIngrediente categoria = categoriaOpt.get();
+        validar(dto, idDono);
 
         categoria.setNomeCategoria(dto.getNomeCategoria().trim());
 
@@ -109,14 +94,9 @@ public class CategoriaIngredienteServiceImpl implements ICategoriaIngredienteSer
 
     @Override
     @Transactional
-    public void excluir(Long idCategoria) {
+    public void excluir(Long idCategoria, Long idDono) {
 
-        Optional<CategoriaIngrediente> categoriaOpt =
-                categoriaRepository.findById(idCategoria);
-
-        if (categoriaOpt.isEmpty()) {
-            throw new IllegalArgumentException("Categoria não encontrada.");
-        }
+        CategoriaIngrediente categoria = categoriaDoDono(idCategoria, idDono);
 
         long qtdIngredientes = ingredienteRepository.countByCategoriaIdCategoria(idCategoria);
 
@@ -126,17 +106,17 @@ public class CategoriaIngredienteServiceImpl implements ICategoriaIngredienteSer
                     + qtdIngredientes + " ingrediente(s) cadastrados nela.");
         }
 
-        categoriaRepository.delete(categoriaOpt.get());
+        categoriaRepository.delete(categoria);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public long contarIngredientes(Long idCategoria) {
+    public long contarIngredientes(Long idCategoria, Long idUsuario) {
 
-        return ingredienteRepository.countByCategoriaIdCategoria(idCategoria);
+        return ingredienteRepository.countVisiveisPorCategoria(idCategoria, idUsuario);
     }
 
-    private void validar(CategoriaIngredienteDTO dto) {
+    private void validar(CategoriaIngredienteDTO dto, Long idDono) {
 
         if (dto.getNomeCategoria() == null || dto.getNomeCategoria().isBlank()) {
             throw new IllegalArgumentException("O nome da categoria é obrigatório.");
@@ -146,6 +126,50 @@ public class CategoriaIngredienteServiceImpl implements ICategoriaIngredienteSer
             throw new IllegalArgumentException(
                     "O nome da categoria deve ter no máximo 60 caracteres.");
         }
+
+        for (CategoriaIngrediente existente : categoriaRepository.findVisiveisPorNome(
+                dto.getNomeCategoria().trim(), idDono)) {
+
+            if (!existente.getIdCategoria().equals(dto.getIdCategoria())) {
+                throw new IllegalArgumentException(
+                        existente.getDono() == null
+                                ? "Já existe uma categoria padrão do sistema com este nome."
+                                : "Você já possui uma categoria com este nome.");
+            }
+        }
+    }
+
+    private CategoriaIngrediente categoriaDoDono(Long idCategoria, Long idDono) {
+
+        if (idCategoria == null) {
+            throw new IllegalArgumentException("Categoria não encontrada.");
+        }
+
+        CategoriaIngrediente categoria = categoriaRepository.findById(idCategoria)
+                .orElseThrow(() -> new IllegalArgumentException("Categoria não encontrada."));
+
+        if (categoria.getDono() == null) {
+            throw new IllegalArgumentException(
+                    "Categorias padrão do sistema não podem ser alteradas ou excluídas.");
+        }
+
+        if (!idDono.equals(categoria.getDono().getIdUsuario())) {
+            throw new IllegalArgumentException(
+                    "Categoria não encontrada ou não pertence ao usuário.");
+        }
+
+        return categoria;
+    }
+
+    private List<CategoriaIngredienteDTO> toDTOs(List<CategoriaIngrediente> categorias) {
+
+        List<CategoriaIngredienteDTO> dtos = new ArrayList<>();
+
+        for (CategoriaIngrediente categoria : categorias) {
+            dtos.add(toDTO(categoria));
+        }
+
+        return dtos;
     }
 
     private CategoriaIngredienteDTO toDTO(CategoriaIngrediente categoria) {
@@ -153,6 +177,7 @@ public class CategoriaIngredienteServiceImpl implements ICategoriaIngredienteSer
         CategoriaIngredienteDTO dto = new CategoriaIngredienteDTO();
 
         dto.setIdCategoria(categoria.getIdCategoria());
+        dto.setIdDono(categoria.getDono() == null ? null : categoria.getDono().getIdUsuario());
         dto.setNomeCategoria(categoria.getNomeCategoria());
 
         return dto;

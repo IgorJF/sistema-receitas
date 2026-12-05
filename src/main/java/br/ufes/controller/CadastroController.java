@@ -41,10 +41,10 @@ public class CadastroController {
         }
 
         model.addAttribute("usuario", logado);
-        model.addAttribute("qtdTags", tagService.listarTodos().size());
-        model.addAttribute("qtdCategorias", categoriaService.listarTodos().size());
-        model.addAttribute("qtdTiposPrato", tipoPratoService.listarTodos().size());
-        model.addAttribute("qtdUnidades", unidadeService.listarTodos().size());
+        model.addAttribute("qtdTags", tagService.listarVisiveisParaUsuario(logado.getIdUsuario()).size());
+        model.addAttribute("qtdCategorias", categoriaService.listarVisiveisParaUsuario(logado.getIdUsuario()).size());
+        model.addAttribute("qtdTiposPrato", tipoPratoService.listarVisiveisParaUsuario(logado.getIdUsuario()).size());
+        model.addAttribute("qtdUnidades", unidadeService.listarVisiveisParaUsuario(logado.getIdUsuario()).size());
 
         return "cadastros/index";
     }

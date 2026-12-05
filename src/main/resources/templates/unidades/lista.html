@@ -126,8 +126,9 @@
 
     <div class="alert alert-info small">
         <i class="bi bi-info-circle"></i>
-        As unidades de medida são <strong>compartilhadas por todos os usuários</strong>.
-        Uma unidade só pode ser excluída se nenhum ingrediente de receita a estiver usando.
+        Você vê as unidades <strong>padrão do sistema</strong> (somente leitura) e as
+        <strong>que você criou</strong>, que só você vê e pode editar.
+        Uma unidade sua só pode ser excluída se nenhuma receita a estiver usando.
     </div>
 
 
@@ -145,9 +146,17 @@
             </div>
         </div>
         <div class="col-md-7 d-flex align-items-center justify-content-md-end">
-            <small class="text-secondary">
-                <span th:text="${unidades.size()}">0</span> unidade(s) cadastrada(s)
-            </small>
+            <div class="d-flex gap-2" id="filtroOrigem">
+                <button type="button" class="btn btn-sm btn-success" data-origem="">
+                    Todos <span class="badge text-bg-light ms-1" th:text="${unidades.size()}">0</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-success" data-origem="meu">
+                    Meus <span class="badge text-bg-light ms-1" th:text="${unidades.?[idDono != null].size()}">0</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-success" data-origem="sistema">
+                    Padrão do sistema <span class="badge text-bg-light ms-1" th:text="${unidades.?[idDono == null].size()}">0</span>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -159,7 +168,8 @@
             <tr>
                 <th>Unidade</th>
                 <th>Sigla</th>
-                <th>Uso</th>
+                <th>Uso nas minhas receitas</th>
+                <th>Origem</th>
                 <th class="text-end">Ações</th>
             </tr>
             </thead>
@@ -167,8 +177,9 @@
             <tbody>
             <tr class="item-cadastro"
                 th:each="unidade : ${unidades}"
-                th:with="qtd=${qtdUso.get(unidade.idUnidade)}"
-                th:attr="data-nome=${#strings.toLowerCase(unidade.nomeUnidade + ' ' + unidade.siglaUnidade)}">
+                th:with="qtd=${qtdUso.get(unidade.idUnidade)}, meu=${unidade.idDono != null}"
+                th:attr="data-nome=${#strings.toLowerCase(unidade.nomeUnidade + ' ' + unidade.siglaUnidade)},
+                         data-origem=${meu} ? 'meu' : 'sistema'">
 
                 <td class="fw-semibold" th:text="${unidade.nomeUnidade}">Unidade</td>
 
@@ -181,8 +192,17 @@
                     <span th:if="${qtd == 0}" class="text-secondary">Não usada</span>
                 </td>
 
+                <td>
+                    <span th:if="${meu}" class="small text-success">
+                        <i class="bi bi-person"></i> Meu
+                    </span>
+                    <span th:unless="${meu}" class="small text-secondary">
+                        <i class="bi bi-globe2"></i> Sistema
+                    </span>
+                </td>
+
                 <td class="text-end">
-                    <div class="d-inline-flex gap-2">
+                    <div th:if="${meu}" class="d-inline-flex gap-2">
                         <button type="button"
                                 class="btn btn-outline-secondary btn-sm"
                                 data-bs-toggle="modal"
@@ -205,6 +225,12 @@
                             <i class="bi bi-trash"></i>
                         </button>
                     </div>
+
+                    <span th:unless="${meu}"
+                          class="small text-secondary"
+                          title="Itens padrão do sistema não podem ser alterados">
+                        <i class="bi bi-lock"></i>
+                    </span>
                 </td>
             </tr>
             </tbody>
@@ -420,18 +446,37 @@
     // Busca por nome ou sigla
     const busca = document.getElementById('buscaUnidade');
 
+    let origem = '';
+
+    function filtrar() {
+        const termo = busca.value.trim().toLowerCase();
+        let visiveis = 0;
+
+        document.querySelectorAll('.item-cadastro').forEach(function (item) {
+            const corresponde = item.dataset.nome.includes(termo)
+                && (!origem || item.dataset.origem === origem);
+            item.classList.toggle('d-none', !corresponde);
+            if (corresponde) visiveis++;
+        });
+
+        document.getElementById('semResultado').classList.toggle('d-none', visiveis > 0);
+    }
+
     if (busca) {
-        busca.addEventListener('input', function () {
-            const termo = busca.value.trim().toLowerCase();
-            let visiveis = 0;
+        busca.addEventListener('input', filtrar);
 
-            document.querySelectorAll('.item-cadastro').forEach(function (item) {
-                const corresponde = item.dataset.nome.includes(termo);
-                item.classList.toggle('d-none', !corresponde);
-                if (corresponde) visiveis++;
+        // Filtro por origem: todos, meus ou padrão do sistema
+        document.querySelectorAll('#filtroOrigem button').forEach(function (botao) {
+            botao.addEventListener('click', function () {
+                origem = botao.dataset.origem;
+
+                document.querySelectorAll('#filtroOrigem button').forEach(function (b) {
+                    b.classList.toggle('btn-success', b === botao);
+                    b.classList.toggle('btn-outline-success', b !== botao);
+                });
+
+                filtrar();
             });
-
-            document.getElementById('semResultado').classList.toggle('d-none', visiveis > 0);
         });
     }
 </script>

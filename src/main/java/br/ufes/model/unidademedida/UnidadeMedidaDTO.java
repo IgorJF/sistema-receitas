@@ -2,6 +2,7 @@ package br.ufes.model.unidademedida;
 
 public class UnidadeMedidaDTO {
     private Long idUnidade;
+    private Long idDono;
     private String nomeUnidade;
     private String siglaUnidade;
 
@@ -27,5 +28,13 @@ public class UnidadeMedidaDTO {
 
     public void setSiglaUnidade(String siglaUnidade) {
         this.siglaUnidade = siglaUnidade;
+    }
+
+    public Long getIdDono() {
+        return idDono;
+    }
+
+    public void setIdDono(Long idDono) {
+        this.idDono = idDono;
     }
 }

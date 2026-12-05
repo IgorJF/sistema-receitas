@@ -5,9 +5,10 @@ import java.util.Optional;
 
 public interface ICategoriaIngredienteService {
     List<CategoriaIngredienteDTO> listarTodos();
+    List<CategoriaIngredienteDTO> listarVisiveisParaUsuario(Long idUsuario);
     Optional<CategoriaIngredienteDTO> buscarPorId(Long idCategoria);
-    CategoriaIngredienteDTO salvar(CategoriaIngredienteDTO dto);
-    CategoriaIngredienteDTO atualizar(CategoriaIngredienteDTO dto);
-    void excluir(Long idCategoria);
-    long contarIngredientes(Long idCategoria);
+    CategoriaIngredienteDTO salvar(CategoriaIngredienteDTO dto, Long idDono);
+    CategoriaIngredienteDTO atualizar(CategoriaIngredienteDTO dto, Long idDono);
+    void excluir(Long idCategoria, Long idDono);
+    long contarIngredientes(Long idCategoria, Long idUsuario);
 }

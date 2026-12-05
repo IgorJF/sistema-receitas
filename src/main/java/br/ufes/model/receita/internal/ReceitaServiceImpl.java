@@ -104,6 +104,8 @@ public class ReceitaServiceImpl implements IReceitaService {
             throw new IllegalArgumentException("Tipo de prato não encontrado.");
         }
 
+        verificarTipoDisponivel(tipoOpt.get(), dto.getIdAutor());
+
         receita.setAutor(autorOpt.get());
         receita.setTipoPrato(tipoOpt.get());
 
@@ -115,7 +117,7 @@ public class ReceitaServiceImpl implements IReceitaService {
         receita.setUrlImagem(dto.getUrlImagem());
 
         if (dto.getTagIds() != null) {
-            List<Tag> tags = tagRepository.findAllById(dto.getTagIds());
+            List<Tag> tags = buscarTagsDisponiveis(dto.getTagIds(), dto.getIdAutor());
             receita.setTags(tags);
         }
 
@@ -170,12 +172,16 @@ public class ReceitaServiceImpl implements IReceitaService {
 
         Receita receita = receitaOpt.get();
 
+        Long idAutor = receita.getAutor().getIdUsuario();
+
         Optional<TipoPrato> tipoOpt =
                 tipoPratoRepository.findById(dto.getIdTipoPrato());
 
         if (tipoOpt.isEmpty()) {
             throw new IllegalArgumentException("Tipo de prato não encontrado.");
         }
+
+        verificarTipoDisponivel(tipoOpt.get(), idAutor);
 
         receita.setTipoPrato(tipoOpt.get());
 
@@ -187,7 +193,7 @@ public class ReceitaServiceImpl implements IReceitaService {
         receita.setUrlImagem(dto.getUrlImagem());
 
         if (dto.getTagIds() != null) {
-            List<Tag> tags = tagRepository.findAllById(dto.getTagIds());
+            List<Tag> tags = buscarTagsDisponiveis(dto.getTagIds(), idAutor);
             receita.setTags(new ArrayList<>(tags));
         }
 
@@ -252,6 +258,30 @@ public class ReceitaServiceImpl implements IReceitaService {
             throw new IllegalArgumentException(
                     "A URL da imagem deve ter no máximo 255 caracteres.");
         }
+    }
+
+    // Tipo de prato precisa ser padrão do sistema ou do próprio autor
+    private void verificarTipoDisponivel(TipoPrato tipo, Long idAutor) {
+
+        if (tipo.getDono() != null && !tipo.getDono().getIdUsuario().equals(idAutor)) {
+            throw new IllegalArgumentException(
+                    "Este tipo de prato não está disponível para você.");
+        }
+    }
+
+    // Tags precisam ser padrão do sistema ou do próprio autor
+    private List<Tag> buscarTagsDisponiveis(List<Long> tagIds, Long idAutor) {
+
+        List<Tag> tags = tagRepository.findAllById(tagIds);
+
+        for (Tag tag : tags) {
+            if (tag.getDono() != null && !tag.getDono().getIdUsuario().equals(idAutor)) {
+                throw new IllegalArgumentException(
+                        "A tag \"" + tag.getNomeTag() + "\" não está disponível para você.");
+            }
+        }
+
+        return tags;
     }
 
     private ReceitaDTO toDTO(Receita receita) {

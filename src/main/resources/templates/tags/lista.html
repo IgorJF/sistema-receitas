@@ -126,8 +126,9 @@
 
     <div class="alert alert-info small">
         <i class="bi bi-info-circle"></i>
-        As tags são <strong>compartilhadas por todos os usuários</strong>.
-        Alterar ou excluir uma tag afeta as receitas de todos que a utilizam.
+        Você vê as tags <strong>padrão do sistema</strong> (somente leitura) e as
+        <strong>que você criou</strong>, que só você vê e pode editar.
+        Ao excluir uma tag sua, ela é apenas desmarcada das suas receitas.
     </div>
 
 
@@ -145,9 +146,17 @@
             </div>
         </div>
         <div class="col-md-7 d-flex align-items-center justify-content-md-end">
-            <small class="text-secondary">
-                <span th:text="${tags.size()}">0</span> tag(s) cadastrada(s)
-            </small>
+            <div class="d-flex gap-2" id="filtroOrigem">
+                <button type="button" class="btn btn-sm btn-success" data-origem="">
+                    Todos <span class="badge text-bg-light ms-1" th:text="${tags.size()}">0</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-success" data-origem="meu">
+                    Meus <span class="badge text-bg-light ms-1" th:text="${tags.?[idDono != null].size()}">0</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-success" data-origem="sistema">
+                    Padrão do sistema <span class="badge text-bg-light ms-1" th:text="${tags.?[idDono == null].size()}">0</span>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -158,7 +167,8 @@
             <thead>
             <tr>
                 <th>Tag</th>
-                <th>Uso</th>
+                <th>Uso nas minhas receitas</th>
+                <th>Origem</th>
                 <th class="text-end">Ações</th>
             </tr>
             </thead>
@@ -166,8 +176,9 @@
             <tbody>
             <tr class="item-cadastro"
                 th:each="tag : ${tags}"
-                th:with="uso=${usoEmReceitas.get(tag.idTag)}"
-                th:attr="data-nome=${#strings.toLowerCase(tag.nomeTag)}">
+                th:with="uso=${usoEmReceitas.get(tag.idTag)}, meu=${tag.idDono != null}"
+                th:attr="data-nome=${#strings.toLowerCase(tag.nomeTag)},
+                         data-origem=${meu} ? 'meu' : 'sistema'">
 
                 <td>
                     <span class="badge tag-badge fs-6 fw-normal" th:text="${tag.nomeTag}">tag</span>
@@ -178,8 +189,17 @@
                     0
                 </td>
 
+                <td>
+                    <span th:if="${meu}" class="small text-success">
+                        <i class="bi bi-person"></i> Meu
+                    </span>
+                    <span th:unless="${meu}" class="small text-secondary">
+                        <i class="bi bi-globe2"></i> Sistema
+                    </span>
+                </td>
+
                 <td class="text-end">
-                    <div class="d-inline-flex gap-2">
+                    <div th:if="${meu}" class="d-inline-flex gap-2">
                         <button type="button"
                                 class="btn btn-outline-secondary btn-sm"
                                 data-bs-toggle="modal"
@@ -200,6 +220,12 @@
                             <i class="bi bi-trash"></i>
                         </button>
                     </div>
+
+                    <span th:unless="${meu}"
+                          class="small text-secondary"
+                          title="Itens padrão do sistema não podem ser alterados">
+                        <i class="bi bi-lock"></i>
+                    </span>
                 </td>
             </tr>
             </tbody>
@@ -398,18 +424,37 @@
     // Busca por nome
     const busca = document.getElementById('buscaTag');
 
+    let origem = '';
+
+    function filtrar() {
+        const termo = busca.value.trim().toLowerCase();
+        let visiveis = 0;
+
+        document.querySelectorAll('.item-cadastro').forEach(function (item) {
+            const corresponde = item.dataset.nome.includes(termo)
+                && (!origem || item.dataset.origem === origem);
+            item.classList.toggle('d-none', !corresponde);
+            if (corresponde) visiveis++;
+        });
+
+        document.getElementById('semResultado').classList.toggle('d-none', visiveis > 0);
+    }
+
     if (busca) {
-        busca.addEventListener('input', function () {
-            const termo = busca.value.trim().toLowerCase();
-            let visiveis = 0;
+        busca.addEventListener('input', filtrar);
 
-            document.querySelectorAll('.item-cadastro').forEach(function (item) {
-                const corresponde = item.dataset.nome.includes(termo);
-                item.classList.toggle('d-none', !corresponde);
-                if (corresponde) visiveis++;
+        // Filtro por origem: todos, meus ou padrão do sistema
+        document.querySelectorAll('#filtroOrigem button').forEach(function (botao) {
+            botao.addEventListener('click', function () {
+                origem = botao.dataset.origem;
+
+                document.querySelectorAll('#filtroOrigem button').forEach(function (b) {
+                    b.classList.toggle('btn-success', b === botao);
+                    b.classList.toggle('btn-outline-success', b !== botao);
+                });
+
+                filtrar();
             });
-
-            document.getElementById('semResultado').classList.toggle('d-none', visiveis > 0);
         });
     }
 </script>

@@ -126,8 +126,9 @@
 
     <div class="alert alert-info small">
         <i class="bi bi-info-circle"></i>
-        Os tipos de prato são <strong>compartilhados por todos os usuários</strong>.
-        Um tipo de prato só pode ser excluído se nenhuma receita o estiver usando.
+        Você vê os tipos de prato <strong>padrão do sistema</strong> (somente leitura) e os
+        <strong>que você criou</strong>, que só você vê e pode editar.
+        Um tipo de prato seu só pode ser excluído se nenhuma receita o estiver usando.
     </div>
 
 
@@ -145,9 +146,17 @@
             </div>
         </div>
         <div class="col-md-7 d-flex align-items-center justify-content-md-end">
-            <small class="text-secondary">
-                <span th:text="${tiposPrato.size()}">0</span> tipo(s) de prato cadastrado(s)
-            </small>
+            <div class="d-flex gap-2" id="filtroOrigem">
+                <button type="button" class="btn btn-sm btn-success" data-origem="">
+                    Todos <span class="badge text-bg-light ms-1" th:text="${tiposPrato.size()}">0</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-success" data-origem="meu">
+                    Meus <span class="badge text-bg-light ms-1" th:text="${tiposPrato.?[idDono != null].size()}">0</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-success" data-origem="sistema">
+                    Padrão do sistema <span class="badge text-bg-light ms-1" th:text="${tiposPrato.?[idDono == null].size()}">0</span>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -158,7 +167,8 @@
             <thead>
             <tr>
                 <th>Tipo de prato</th>
-                <th>Receitas</th>
+                <th>Minhas receitas</th>
+                <th>Origem</th>
                 <th class="text-end">Ações</th>
             </tr>
             </thead>
@@ -166,8 +176,9 @@
             <tbody>
             <tr class="item-cadastro"
                 th:each="tipo : ${tiposPrato}"
-                th:with="qtd=${qtdReceitas.get(tipo.idTipoPrato)}"
-                th:attr="data-nome=${#strings.toLowerCase(tipo.nomeTipoPrato)}">
+                th:with="qtd=${qtdReceitas.get(tipo.idTipoPrato)}, meu=${tipo.idDono != null}"
+                th:attr="data-nome=${#strings.toLowerCase(tipo.nomeTipoPrato)},
+                         data-origem=${meu} ? 'meu' : 'sistema'">
 
                 <td class="fw-semibold" th:text="${tipo.nomeTipoPrato}">Tipo de prato</td>
 
@@ -176,8 +187,17 @@
                     <span th:if="${qtd == 0}" class="text-secondary">Não usado</span>
                 </td>
 
+                <td>
+                    <span th:if="${meu}" class="small text-success">
+                        <i class="bi bi-person"></i> Meu
+                    </span>
+                    <span th:unless="${meu}" class="small text-secondary">
+                        <i class="bi bi-globe2"></i> Sistema
+                    </span>
+                </td>
+
                 <td class="text-end">
-                    <div class="d-inline-flex gap-2">
+                    <div th:if="${meu}" class="d-inline-flex gap-2">
                         <button type="button"
                                 class="btn btn-outline-secondary btn-sm"
                                 data-bs-toggle="modal"
@@ -198,6 +218,12 @@
                             <i class="bi bi-trash"></i>
                         </button>
                     </div>
+
+                    <span th:unless="${meu}"
+                          class="small text-secondary"
+                          title="Itens padrão do sistema não podem ser alterados">
+                        <i class="bi bi-lock"></i>
+                    </span>
                 </td>
             </tr>
             </tbody>
@@ -386,18 +412,37 @@
     // Busca por nome
     const busca = document.getElementById('buscaTipoPrato');
 
+    let origem = '';
+
+    function filtrar() {
+        const termo = busca.value.trim().toLowerCase();
+        let visiveis = 0;
+
+        document.querySelectorAll('.item-cadastro').forEach(function (item) {
+            const corresponde = item.dataset.nome.includes(termo)
+                && (!origem || item.dataset.origem === origem);
+            item.classList.toggle('d-none', !corresponde);
+            if (corresponde) visiveis++;
+        });
+
+        document.getElementById('semResultado').classList.toggle('d-none', visiveis > 0);
+    }
+
     if (busca) {
-        busca.addEventListener('input', function () {
-            const termo = busca.value.trim().toLowerCase();
-            let visiveis = 0;
+        busca.addEventListener('input', filtrar);
 
-            document.querySelectorAll('.item-cadastro').forEach(function (item) {
-                const corresponde = item.dataset.nome.includes(termo);
-                item.classList.toggle('d-none', !corresponde);
-                if (corresponde) visiveis++;
+        // Filtro por origem: todos, meus ou padrão do sistema
+        document.querySelectorAll('#filtroOrigem button').forEach(function (botao) {
+            botao.addEventListener('click', function () {
+                origem = botao.dataset.origem;
+
+                document.querySelectorAll('#filtroOrigem button').forEach(function (b) {
+                    b.classList.toggle('btn-success', b === botao);
+                    b.classList.toggle('btn-outline-success', b !== botao);
+                });
+
+                filtrar();
             });
-
-            document.getElementById('semResultado').classList.toggle('d-none', visiveis > 0);
         });
     }
 </script>

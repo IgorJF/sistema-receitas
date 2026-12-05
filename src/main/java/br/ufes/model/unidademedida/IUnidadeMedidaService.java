@@ -5,9 +5,10 @@ import java.util.Optional;
 
 public interface IUnidadeMedidaService {
     List<UnidadeMedidaDTO> listarTodos();
+    List<UnidadeMedidaDTO> listarVisiveisParaUsuario(Long idUsuario);
     Optional<UnidadeMedidaDTO> buscarPorId(Long idUnidade);
-    UnidadeMedidaDTO salvar(UnidadeMedidaDTO dto);
-    UnidadeMedidaDTO atualizar(UnidadeMedidaDTO dto);
-    void excluir(Long idUnidade);
-    long contarUso(Long idUnidade);
+    UnidadeMedidaDTO salvar(UnidadeMedidaDTO dto, Long idDono);
+    UnidadeMedidaDTO atualizar(UnidadeMedidaDTO dto, Long idDono);
+    void excluir(Long idUnidade, Long idDono);
+    long contarUso(Long idUnidade, Long idUsuario);
 }

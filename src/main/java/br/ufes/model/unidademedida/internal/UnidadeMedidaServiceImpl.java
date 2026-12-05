@@ -9,35 +9,40 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.ufes.model.unidademedida.IUnidadeMedidaService;
 import br.ufes.model.unidademedida.UnidadeMedidaDTO;
+import br.ufes.model.usuario.internal.Usuario;
 import br.ufes.repository.IReceitaIngredienteRepository;
 import br.ufes.repository.IUnidadeMedidaRepository;
+import br.ufes.repository.IUsuarioRepository;
 
 @Service
 public class UnidadeMedidaServiceImpl implements IUnidadeMedidaService {
 
     private final IUnidadeMedidaRepository unidadeRepository;
     private final IReceitaIngredienteRepository receitaIngredienteRepository;
+    private final IUsuarioRepository usuarioRepository;
 
     public UnidadeMedidaServiceImpl(
             IUnidadeMedidaRepository unidadeRepository,
-            IReceitaIngredienteRepository receitaIngredienteRepository) {
+            IReceitaIngredienteRepository receitaIngredienteRepository,
+            IUsuarioRepository usuarioRepository) {
 
         this.unidadeRepository = unidadeRepository;
         this.receitaIngredienteRepository = receitaIngredienteRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<UnidadeMedidaDTO> listarTodos() {
 
-        List<UnidadeMedida> unidades = unidadeRepository.findAllByOrderByNomeUnidadeAsc();
-        List<UnidadeMedidaDTO> dtos = new ArrayList<>();
+        return toDTOs(unidadeRepository.findAllByOrderByNomeUnidadeAsc());
+    }
 
-        for (UnidadeMedida unidade : unidades) {
-            dtos.add(toDTO(unidade));
-        }
+    @Override
+    @Transactional(readOnly = true)
+    public List<UnidadeMedidaDTO> listarVisiveisParaUsuario(Long idUsuario) {
 
-        return dtos;
+        return toDTOs(unidadeRepository.findVisiveisParaUsuario(idUsuario));
     }
 
     @Override
@@ -55,15 +60,19 @@ public class UnidadeMedidaServiceImpl implements IUnidadeMedidaService {
 
     @Override
     @Transactional
-    public UnidadeMedidaDTO salvar(UnidadeMedidaDTO dto) {
+    public UnidadeMedidaDTO salvar(UnidadeMedidaDTO dto, Long idDono) {
 
         validar(dto);
-        verificarDuplicados(dto, null);
+        verificarDuplicados(dto, idDono);
+
+        Usuario dono = usuarioRepository.findById(idDono)
+                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado."));
 
         UnidadeMedida unidade = new UnidadeMedida();
 
         unidade.setNomeUnidade(dto.getNomeUnidade().trim());
         unidade.setSiglaUnidade(dto.getSiglaUnidade().trim());
+        unidade.setDono(dono);
 
         UnidadeMedida salva = unidadeRepository.save(unidade);
 
@@ -72,19 +81,12 @@ public class UnidadeMedidaServiceImpl implements IUnidadeMedidaService {
 
     @Override
     @Transactional
-    public UnidadeMedidaDTO atualizar(UnidadeMedidaDTO dto) {
+    public UnidadeMedidaDTO atualizar(UnidadeMedidaDTO dto, Long idDono) {
+
+        UnidadeMedida unidade = unidadeDoDono(dto.getIdUnidade(), idDono);
 
         validar(dto);
-
-        Optional<UnidadeMedida> unidadeOpt = unidadeRepository.findById(dto.getIdUnidade());
-
-        if (unidadeOpt.isEmpty()) {
-            throw new IllegalArgumentException("Unidade de medida não encontrada.");
-        }
-
-        verificarDuplicados(dto, dto.getIdUnidade());
-
-        UnidadeMedida unidade = unidadeOpt.get();
+        verificarDuplicados(dto, idDono);
 
         unidade.setNomeUnidade(dto.getNomeUnidade().trim());
         unidade.setSiglaUnidade(dto.getSiglaUnidade().trim());
@@ -96,13 +98,9 @@ public class UnidadeMedidaServiceImpl implements IUnidadeMedidaService {
 
     @Override
     @Transactional
-    public void excluir(Long idUnidade) {
+    public void excluir(Long idUnidade, Long idDono) {
 
-        Optional<UnidadeMedida> unidadeOpt = unidadeRepository.findById(idUnidade);
-
-        if (unidadeOpt.isEmpty()) {
-            throw new IllegalArgumentException("Unidade de medida não encontrada.");
-        }
+        UnidadeMedida unidade = unidadeDoDono(idUnidade, idDono);
 
         long qtdUso = receitaIngredienteRepository.countByUnidadeIdUnidade(idUnidade);
 
@@ -112,14 +110,15 @@ public class UnidadeMedidaServiceImpl implements IUnidadeMedidaService {
                     + qtdUso + " ingrediente(s) de receitas.");
         }
 
-        unidadeRepository.delete(unidadeOpt.get());
+        unidadeRepository.delete(unidade);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public long contarUso(Long idUnidade) {
+    public long contarUso(Long idUnidade, Long idUsuario) {
 
-        return receitaIngredienteRepository.countByUnidadeIdUnidade(idUnidade);
+        return receitaIngredienteRepository
+                .countByUnidadeIdUnidadeAndReceitaAutorIdUsuario(idUnidade, idUsuario);
     }
 
     private void validar(UnidadeMedidaDTO dto) {
@@ -143,23 +142,63 @@ public class UnidadeMedidaServiceImpl implements IUnidadeMedidaService {
         }
     }
 
-    private void verificarDuplicados(UnidadeMedidaDTO dto, Long idIgnorar) {
+    private void verificarDuplicados(UnidadeMedidaDTO dto, Long idDono) {
 
-        Optional<UnidadeMedida> mesmaSigla =
-                unidadeRepository.findBySiglaUnidadeIgnoreCase(dto.getSiglaUnidade().trim());
+        for (UnidadeMedida existente : unidadeRepository.findVisiveisPorSigla(
+                dto.getSiglaUnidade().trim(), idDono)) {
 
-        if (mesmaSigla.isPresent() && !mesmaSigla.get().getIdUnidade().equals(idIgnorar)) {
-            throw new IllegalArgumentException(
-                    "Já existe uma unidade de medida com esta sigla.");
+            if (!existente.getIdUnidade().equals(dto.getIdUnidade())) {
+                throw new IllegalArgumentException(
+                        existente.getDono() == null
+                                ? "Já existe uma unidade padrão do sistema com esta sigla."
+                                : "Você já possui uma unidade de medida com esta sigla.");
+            }
         }
 
-        Optional<UnidadeMedida> mesmoNome =
-                unidadeRepository.findByNomeUnidadeIgnoreCase(dto.getNomeUnidade().trim());
+        for (UnidadeMedida existente : unidadeRepository.findVisiveisPorNome(
+                dto.getNomeUnidade().trim(), idDono)) {
 
-        if (mesmoNome.isPresent() && !mesmoNome.get().getIdUnidade().equals(idIgnorar)) {
-            throw new IllegalArgumentException(
-                    "Já existe uma unidade de medida com este nome.");
+            if (!existente.getIdUnidade().equals(dto.getIdUnidade())) {
+                throw new IllegalArgumentException(
+                        existente.getDono() == null
+                                ? "Já existe uma unidade padrão do sistema com este nome."
+                                : "Você já possui uma unidade de medida com este nome.");
+            }
         }
+    }
+
+    private UnidadeMedida unidadeDoDono(Long idUnidade, Long idDono) {
+
+        if (idUnidade == null) {
+            throw new IllegalArgumentException("Unidade de medida não encontrada.");
+        }
+
+        UnidadeMedida unidade = unidadeRepository.findById(idUnidade)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Unidade de medida não encontrada."));
+
+        if (unidade.getDono() == null) {
+            throw new IllegalArgumentException(
+                    "Unidades de medida padrão do sistema não podem ser alteradas ou excluídas.");
+        }
+
+        if (!idDono.equals(unidade.getDono().getIdUsuario())) {
+            throw new IllegalArgumentException(
+                    "Unidade de medida não encontrada ou não pertence ao usuário.");
+        }
+
+        return unidade;
+    }
+
+    private List<UnidadeMedidaDTO> toDTOs(List<UnidadeMedida> unidades) {
+
+        List<UnidadeMedidaDTO> dtos = new ArrayList<>();
+
+        for (UnidadeMedida unidade : unidades) {
+            dtos.add(toDTO(unidade));
+        }
+
+        return dtos;
     }
 
     private UnidadeMedidaDTO toDTO(UnidadeMedida unidade) {
@@ -167,6 +206,7 @@ public class UnidadeMedidaServiceImpl implements IUnidadeMedidaService {
         UnidadeMedidaDTO dto = new UnidadeMedidaDTO();
 
         dto.setIdUnidade(unidade.getIdUnidade());
+        dto.setIdDono(unidade.getDono() == null ? null : unidade.getDono().getIdUsuario());
         dto.setNomeUnidade(unidade.getNomeUnidade());
         dto.setSiglaUnidade(unidade.getSiglaUnidade());
 

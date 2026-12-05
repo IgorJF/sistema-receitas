@@ -2,6 +2,7 @@ package br.ufes.model.tipoprato;
 
 public class TipoPratoDTO {
     private Long idTipoPrato;
+    private Long idDono;
     private String nomeTipoPrato;
 
     public Long getIdTipoPrato() {
@@ -18,5 +19,13 @@ public class TipoPratoDTO {
 
     public void setNomeTipoPrato(String nomeTipoPrato) {
         this.nomeTipoPrato = nomeTipoPrato;
+    }
+
+    public Long getIdDono() {
+        return idDono;
+    }
+
+    public void setIdDono(Long idDono) {
+        this.idDono = idDono;
     }
 }

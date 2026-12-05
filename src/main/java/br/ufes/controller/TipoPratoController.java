@@ -36,7 +36,7 @@ public class TipoPratoController {
             return "redirect:/login";
         }
 
-        List<TipoPratoDTO> tiposPrato = tipoPratoService.listarTodos();
+        List<TipoPratoDTO> tiposPrato = tipoPratoService.listarVisiveisParaUsuario(logado.getIdUsuario());
 
         // Quantidade de receitas de cada tipo de prato (para os avisos de exclusão)
         Map<Long, Long> qtdReceitas = new HashMap<>();
@@ -44,7 +44,7 @@ public class TipoPratoController {
         for (TipoPratoDTO tipo : tiposPrato) {
             qtdReceitas.put(
                     tipo.getIdTipoPrato(),
-                    tipoPratoService.contarReceitas(tipo.getIdTipoPrato()));
+                    tipoPratoService.contarReceitas(tipo.getIdTipoPrato(), logado.getIdUsuario()));
         }
 
         model.addAttribute("usuario", logado);
@@ -68,7 +68,7 @@ public class TipoPratoController {
         }
 
         try {
-            tipoPratoService.salvar(dto);
+            tipoPratoService.salvar(dto, logado.getIdUsuario());
 
             redirectAttributes.addFlashAttribute(
                     "sucesso", "Tipo de prato cadastrado com sucesso!");
@@ -95,7 +95,7 @@ public class TipoPratoController {
         }
 
         try {
-            tipoPratoService.atualizar(dto);
+            tipoPratoService.atualizar(dto, logado.getIdUsuario());
 
             redirectAttributes.addFlashAttribute(
                     "sucesso", "Tipo de prato atualizado com sucesso!");
@@ -122,7 +122,7 @@ public class TipoPratoController {
         }
 
         try {
-            tipoPratoService.excluir(id);
+            tipoPratoService.excluir(id, logado.getIdUsuario());
 
             redirectAttributes.addFlashAttribute(
                     "sucesso", "Tipo de prato excluído com sucesso!");

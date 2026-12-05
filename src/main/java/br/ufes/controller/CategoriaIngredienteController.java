@@ -36,7 +36,7 @@ public class CategoriaIngredienteController {
             return "redirect:/login";
         }
 
-        List<CategoriaIngredienteDTO> categorias = categoriaService.listarTodos();
+        List<CategoriaIngredienteDTO> categorias = categoriaService.listarVisiveisParaUsuario(logado.getIdUsuario());
 
         // Quantidade de ingredientes em cada categoria (para os avisos de exclusão)
         Map<Long, Long> qtdIngredientes = new HashMap<>();
@@ -44,7 +44,7 @@ public class CategoriaIngredienteController {
         for (CategoriaIngredienteDTO categoria : categorias) {
             qtdIngredientes.put(
                     categoria.getIdCategoria(),
-                    categoriaService.contarIngredientes(categoria.getIdCategoria()));
+                    categoriaService.contarIngredientes(categoria.getIdCategoria(), logado.getIdUsuario()));
         }
 
         model.addAttribute("usuario", logado);
@@ -68,7 +68,7 @@ public class CategoriaIngredienteController {
         }
 
         try {
-            categoriaService.salvar(dto);
+            categoriaService.salvar(dto, logado.getIdUsuario());
 
             redirectAttributes.addFlashAttribute(
                     "sucesso", "Categoria cadastrada com sucesso!");
@@ -95,7 +95,7 @@ public class CategoriaIngredienteController {
         }
 
         try {
-            categoriaService.atualizar(dto);
+            categoriaService.atualizar(dto, logado.getIdUsuario());
 
             redirectAttributes.addFlashAttribute(
                     "sucesso", "Categoria atualizada com sucesso!");
@@ -122,7 +122,7 @@ public class CategoriaIngredienteController {
         }
 
         try {
-            categoriaService.excluir(id);
+            categoriaService.excluir(id, logado.getIdUsuario());
 
             redirectAttributes.addFlashAttribute(
                     "sucesso", "Categoria excluída com sucesso!");

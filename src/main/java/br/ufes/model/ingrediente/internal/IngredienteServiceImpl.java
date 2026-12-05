@@ -89,6 +89,8 @@ public class IngredienteServiceImpl implements IIngredienteService {
             throw new IllegalArgumentException("Categoria não encontrada.");
         }
 
+        verificarCategoriaDisponivel(categoriaOpt.get(), idDono);
+
         Usuario dono = usuarioRepository.findById(idDono)
                 .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado."));
 
@@ -116,6 +118,8 @@ public class IngredienteServiceImpl implements IIngredienteService {
         if (categoriaOpt.isEmpty()) {
             throw new IllegalArgumentException("Categoria não encontrada.");
         }
+
+        verificarCategoriaDisponivel(categoriaOpt.get(), idDono);
 
         ingrediente.setCategoria(categoriaOpt.get());
         ingrediente.setNomeIngrediente(dto.getNomeIngrediente().trim());
@@ -173,6 +177,15 @@ public class IngredienteServiceImpl implements IIngredienteService {
                                 ? "Já existe um ingrediente padrão do sistema com este nome."
                                 : "Você já possui um ingrediente com este nome.");
             }
+        }
+    }
+
+    // Categoria precisa ser padrão do sistema ou do próprio dono do ingrediente
+    private void verificarCategoriaDisponivel(CategoriaIngrediente categoria, Long idDono) {
+
+        if (categoria.getDono() != null && !categoria.getDono().getIdUsuario().equals(idDono)) {
+            throw new IllegalArgumentException(
+                    "Esta categoria não está disponível para você.");
         }
     }
 

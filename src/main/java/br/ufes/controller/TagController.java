@@ -36,13 +36,13 @@ public class TagController {
             return "redirect:/login";
         }
 
-        List<TagDTO> tags = tagService.listarTodos();
+        List<TagDTO> tags = tagService.listarVisiveisParaUsuario(logado.getIdUsuario());
 
         // Quantidade de receitas que usam cada tag (para os avisos de exclusão)
         Map<Long, Long> usoEmReceitas = new HashMap<>();
 
         for (TagDTO tag : tags) {
-            usoEmReceitas.put(tag.getIdTag(), tagService.contarReceitas(tag.getIdTag()));
+            usoEmReceitas.put(tag.getIdTag(), tagService.contarReceitas(tag.getIdTag(), logado.getIdUsuario()));
         }
 
         model.addAttribute("usuario", logado);
@@ -66,7 +66,7 @@ public class TagController {
         }
 
         try {
-            tagService.salvar(dto);
+            tagService.salvar(dto, logado.getIdUsuario());
 
             redirectAttributes.addFlashAttribute(
                     "sucesso", "Tag cadastrada com sucesso!");
@@ -93,7 +93,7 @@ public class TagController {
         }
 
         try {
-            tagService.atualizar(dto);
+            tagService.atualizar(dto, logado.getIdUsuario());
 
             redirectAttributes.addFlashAttribute(
                     "sucesso", "Tag atualizada com sucesso!");
@@ -120,9 +120,9 @@ public class TagController {
         }
 
         try {
-            long qtdReceitas = tagService.contarReceitas(id);
+            long qtdReceitas = tagService.contarReceitas(id, logado.getIdUsuario());
 
-            tagService.excluir(id);
+            tagService.excluir(id, logado.getIdUsuario());
 
             redirectAttributes.addFlashAttribute(
                     "sucesso",
