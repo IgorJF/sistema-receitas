@@ -9,4 +9,5 @@ public interface ITagService {
     TagDTO salvar(TagDTO dto);
     TagDTO atualizar(TagDTO dto);
     void excluir(Long idTag);
+    long contarReceitas(Long idTag);
 }
