@@ -1,8 +1,9 @@
+
 package br.ufes.model.livroreceita.internal;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,54 +36,80 @@ public class LivroReceitaServiceImpl implements ILivroReceitaService {
     @Override
     @Transactional(readOnly = true)
     public List<LivroReceitaDTO> listarTodos() {
-        return livroRepository.findAll()
-                .stream()
-                .map(this::toDTO)
-                .collect(Collectors.toList());
+
+        List<LivroReceita> livros = livroRepository.findAll();
+        List<LivroReceitaDTO> dtos = new ArrayList<>();
+
+        for (LivroReceita livro : livros) {
+            dtos.add(toDTO(livro));
+        }
+
+        return dtos;
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<LivroReceitaDTO> listarPorDono(Long idDono) {
-        return livroRepository.findByDonoIdUsuario(idDono)
-                .stream()
-                .map(this::toDTO)
-                .collect(Collectors.toList());
+
+        List<LivroReceita> livros = livroRepository.findByDonoIdUsuario(idDono);
+        List<LivroReceitaDTO> dtos = new ArrayList<>();
+
+        for (LivroReceita livro : livros) {
+            dtos.add(toDTO(livro));
+        }
+
+        return dtos;
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<LivroReceitaDTO> listarPublicos() {
-        return livroRepository.findByVisibilidadeLivro("PUBLICO")
-                .stream()
-                .map(this::toDTO)
-                .collect(Collectors.toList());
+
+        List<LivroReceita> livros =
+                livroRepository.findByVisibilidadeLivro("PUBLICO");
+
+        List<LivroReceitaDTO> dtos = new ArrayList<>();
+
+        for (LivroReceita livro : livros) {
+            dtos.add(toDTO(livro));
+        }
+
+        return dtos;
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<LivroReceitaDTO> buscarPorId(Long idLivro) {
-        return livroRepository.findById(idLivro)
-                .map(this::toDTO);
+
+        Optional<LivroReceita> livroOpt = livroRepository.findById(idLivro);
+
+        if (livroOpt.isPresent()) {
+            return Optional.of(toDTO(livroOpt.get()));
+        }
+
+        return Optional.empty();
     }
 
     @Override
     @Transactional
     public LivroReceitaDTO salvar(LivroReceitaDTO dto) {
 
-        Usuario dono = usuarioRepository.findById(dto.getIdDono())
-                .orElseThrow(() ->
-                    new IllegalArgumentException("Usuário não encontrado."));
+        Optional<Usuario> donoOpt = usuarioRepository.findById(dto.getIdDono());
+
+        if (donoOpt.isEmpty()) {
+            throw new IllegalArgumentException("Usuário não encontrado.");
+        }
 
         LivroReceita livro = new LivroReceita();
 
-        livro.setDono(dono);
+        livro.setDono(donoOpt.get());
         livro.setNomeLivro(dto.getNomeLivro());
         livro.setDescricaoLivro(dto.getDescricaoLivro());
         livro.setUrlCapa(dto.getUrlCapa());
         livro.setVisibilidadeLivro(dto.getVisibilidadeLivro());
 
         if (dto.getReceitaIds() != null) {
+
             List<Receita> receitas = receitaRepository.findAllById(dto.getReceitaIds());
             livro.setReceitas(receitas);
         }
@@ -96,9 +123,13 @@ public class LivroReceitaServiceImpl implements ILivroReceitaService {
     @Transactional
     public LivroReceitaDTO atualizar(LivroReceitaDTO dto) {
 
-        LivroReceita livro = livroRepository.findById(dto.getIdLivro())
-                .orElseThrow(() ->
-                    new IllegalArgumentException("Livro não encontrado."));
+        Optional<LivroReceita> livroOpt = livroRepository.findById(dto.getIdLivro());
+
+        if (livroOpt.isEmpty()) {
+            throw new IllegalArgumentException("Livro não encontrado.");
+        }
+
+        LivroReceita livro = livroOpt.get();
 
         livro.setNomeLivro(dto.getNomeLivro());
         livro.setDescricaoLivro(dto.getDescricaoLivro());
@@ -106,6 +137,7 @@ public class LivroReceitaServiceImpl implements ILivroReceitaService {
         livro.setVisibilidadeLivro(dto.getVisibilidadeLivro());
 
         if (dto.getReceitaIds() != null) {
+
             List<Receita> receitas = receitaRepository.findAllById(dto.getReceitaIds());
             livro.setReceitas(receitas);
         }
@@ -119,30 +151,44 @@ public class LivroReceitaServiceImpl implements ILivroReceitaService {
     @Transactional
     public void excluir(Long idLivro) {
 
-        LivroReceita livro = livroRepository.findById(idLivro)
-                .orElseThrow(() ->
-                    new IllegalArgumentException("Livro não encontrado."));
+        Optional<LivroReceita> livroOpt = livroRepository.findById(idLivro);
 
-        livroRepository.delete(livro);
+        if (livroOpt.isEmpty()) {
+            throw new IllegalArgumentException("Livro não encontrado.");
+        }
+
+        livroRepository.delete(livroOpt.get());
     }
 
     @Override
     @Transactional
     public void adicionarReceita(Long idLivro, Long idReceita) {
 
-        LivroReceita livro = livroRepository.findById(idLivro)
-                .orElseThrow(() ->
-                    new IllegalArgumentException("Livro não encontrado."));
+        Optional<LivroReceita> livroOpt = livroRepository.findById(idLivro);
 
-        Receita receita = receitaRepository.findById(idReceita)
-                .orElseThrow(() ->
-                    new IllegalArgumentException("Receita não encontrada."));
+        if (livroOpt.isEmpty()) {
+            throw new IllegalArgumentException("Livro não encontrado.");
+        }
 
-        boolean jaAdicionada = livro.getReceitas().stream()
-                .anyMatch(r -> r.getIdReceita().equals(idReceita));
+        Optional<Receita> receitaOpt = receitaRepository.findById(idReceita);
+
+        if (receitaOpt.isEmpty()) {
+            throw new IllegalArgumentException("Receita não encontrada.");
+        }
+
+        LivroReceita livro = livroOpt.get();
+
+        boolean jaAdicionada = false;
+
+        for (Receita receita : livro.getReceitas()) {
+            if (receita.getIdReceita().equals(idReceita)) {
+                jaAdicionada = true;
+                break;
+            }
+        }
 
         if (!jaAdicionada) {
-            livro.getReceitas().add(receita);
+            livro.getReceitas().add(receitaOpt.get());
             livroRepository.save(livro);
         }
     }
@@ -151,14 +197,27 @@ public class LivroReceitaServiceImpl implements ILivroReceitaService {
     @Transactional
     public void removerReceita(Long idLivro, Long idReceita) {
 
-        LivroReceita livro = livroRepository.findById(idLivro)
-                .orElseThrow(() ->
-                    new IllegalArgumentException("Livro não encontrado."));
+        Optional<LivroReceita> livroOpt = livroRepository.findById(idLivro);
 
-        livro.getReceitas().removeIf(
-                receita -> receita.getIdReceita().equals(idReceita));
+        if (livroOpt.isEmpty()) {
+            throw new IllegalArgumentException("Livro não encontrado.");
+        }
 
-        livroRepository.save(livro);
+        LivroReceita livro = livroOpt.get();
+
+        Receita receitaRemover = null;
+
+        for (Receita receita : livro.getReceitas()) {
+            if (receita.getIdReceita().equals(idReceita)) {
+                receitaRemover = receita;
+                break;
+            }
+        }
+
+        if (receitaRemover != null) {
+            livro.getReceitas().remove(receitaRemover);
+            livroRepository.save(livro);
+        }
     }
 
     private LivroReceitaDTO toDTO(LivroReceita livro) {
@@ -170,14 +229,16 @@ public class LivroReceitaServiceImpl implements ILivroReceitaService {
         dto.setNomeLivro(livro.getNomeLivro());
         dto.setDescricaoLivro(livro.getDescricaoLivro());
         dto.setUrlCapa(livro.getUrlCapa());
-        dto.setVisibilidadeLivro(livro.getVisibilidadeLivro());
         dto.setDtCriacao(livro.getDtCriacao());
+        dto.setVisibilidadeLivro(livro.getVisibilidadeLivro());
 
-        dto.setReceitaIds(
-                livro.getReceitas().stream()
-                        .map(Receita::getIdReceita)
-                        .collect(Collectors.toList())
-        );
+        List<Long> receitaIds = new ArrayList<>();
+
+        for (Receita receita : livro.getReceitas()) {
+            receitaIds.add(receita.getIdReceita());
+        }
+
+        dto.setReceitaIds(receitaIds);
 
         return dto;
     }
