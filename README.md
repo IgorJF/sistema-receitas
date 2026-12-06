@@ -15,6 +15,185 @@ cada usuário cadastra suas próprias receitas, monta livros de receitas e geren
 - **Minha conta**: trocar a foto de perfil por URL ou upload do computador
 - Avisos e confirmações ao excluir itens em uso
 
+## Pré-requisitos para rodar
+
+| Programa | Versão | Observação |
+|---|---|---|
+| **Java JDK** | 21 |
+| **MySQL Server** | 8.x | Usuário `root` com senha `root` (ou ajuste o `application.properties`) |
+| MySQL Workbench | qualquer | Opcional, só para rodar os scripts SQL com mais facilidade |
+
+> **Não é preciso instalar o Maven**: o projeto já vem com o Maven Wrapper (`mvnw` / `mvnw.cmd`),
+> que baixa tudo sozinho na primeira execução.
+
+## Passo a passo para rodar o projeto
+
+### 1. Criar o banco de dados
+
+Rode os scripts da pasta `querys/` **nesta ordem**, no MySQL Workbench ou no terminal:
+
+1. `create_database.sql` — cria o banco `sistema_receitas`
+2. `create_tables.sql` — cria as tabelas
+3. `inserts.sql` — insere os dados de exemplo (usuários, receitas, ingredientes etc.)
+
+Pelo terminal:
+
+```bash
+mysql -u root -p < querys/create_database.sql
+mysql -u root -p sistema_receitas < querys/create_tables.sql
+mysql -u root -p sistema_receitas < querys/inserts.sql
+```
+
+### 2. Conexão com o banco
+
+Arquivo `src/main/resources/application.properties`:
+
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/sistema_receitas
+spring.datasource.username=root
+spring.datasource.password=root
+```
+
+### 3. Rodar a aplicação
+
+Na pasta do projeto (onde está o `pom.xml`):
+
+**Windows (PowerShell ou CMD):**
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+**Linux / macOS:**
+
+```bash
+./mvnw spring-boot:run
+```
+
+**http://localhost:8080**
+
+### 4. Entrar no sistema
+
+Crie uma conta em **Criar nova conta** ou use um dos usuários de exemplo do `inserts.sql`, por exemplo:
+
+- **E-mail:** `ana.silva1@email.com`
+- **Senha:** `senha_001`
+
+> As senhas do `inserts.sql` estão em texto puro. Ao iniciar, a aplicação criptografa
+> automaticamente (BCrypt) as senhas que ainda não estão criptografadas.
+
+## Como compilar / gerar o .jar
+
+```powershell
+# só compilar
+.\mvnw.cmd compile
+
+# gerar o .jar em target/ (os testes precisam do MySQL rodando; para pular: -DskipTests)
+.\mvnw.cmd clean package -DskipTests
+
+# rodar o .jar gerado
+java -jar target/sistema-receitas-0.0.1-SNAPSHOT.jar
+```
+
+## Estrutura do projeto
+
+```
+sistema-receitas/
+├── docs/                           Requisitos e matriz de rastreabilidade (.docx/.pdf)
+├── querys/                         Scripts SQL
+│   ├── create_database.sql         Cria o banco
+│   ├── create_tables.sql           Cria as tabelas (DDL)
+│   └── inserts.sql                 Dados de exemplo
+├── src/main/java/br/ufes/
+│   ├── SistemaReceitasApplication.java   Classe principal (inicia o Spring Boot)
+│   ├── controller/                 Controllers: recebem as requisições e escolhem a tela
+│   ├── model/                      Um pacote por módulo (usuario, receita, livroreceita,
+│   │   └── <modulo>/               ingrediente, tag, tipoprato, unidademedida, ...)
+│   │       ├── I<X>Service.java    Interface do serviço (regras de negócio)
+│   │       ├── <X>DTO.java         Objeto usado entre controller e telas
+│   │       └── internal/
+│   │           ├── <X>.java        Entidade JPA (mapeia a tabela)
+│   │           └── <X>ServiceImpl.java   Implementação das regras e validações
+│   └── repository/                 Interfaces Spring Data JPA (acesso ao banco)
+├── src/main/resources/
+│   ├── application.properties      Configuração (banco, upload)
+│   ├── templates/                  Telas HTML (Thymeleaf), uma pasta por módulo
+│   └── static/assets/css/          Estilos (home.css, acesso.css)
+├── uploads/avatars/                Fotos de perfil enviadas (criada automaticamente)
+├── pom.xml                         Dependências (Maven)
+└── mvnw / mvnw.cmd                 Maven Wrapper
+```
+
+### Tecnologias
+
+- **Java 21** + **Spring Boot 4** (Spring MVC, Spring Data JPA / Hibernate)
+- **Thymeleaf** para as telas
+- **MySQL 8**
+- **Bootstrap 5** e **Bootstrap Icons** (via CDN)
+- **BCrypt** (spring-security-crypto) para as senhas
+- **HTML** 
+- **CSS**
+
+## Documentação do projeto
+
+- [Requisitos](docs/Requisitos.pdf) 
+- [Matriz de Rastreabilidade] (docs/Matriz de Rastreabilidade.pdf)
+- [Dicionaário de Dados] (docs/Dicionário de dados.pdf)
+
+## Referências
+
+### Spring Boot e Spring Framework
+
+- [Spring Initializr](https://start.spring.io/): geração do projeto inicial
+- [Documentação de referência do Spring Boot](https://docs.spring.io/spring-boot/reference/)
+- [Spring Boot: acesso a bancos SQL](https://docs.spring.io/spring-boot/reference/data/sql.html)
+- [Spring Boot: lista de propriedades do application.properties](https://docs.spring.io/spring-boot/appendix/application-properties/index.html)
+- [Guia: Accessing data with MySQL](https://spring.io/guides/gs/accessing-data-mysql)
+- [Guia: Serving Web Content with Spring MVC](https://spring.io/guides/gs/serving-web-content)
+- [Spring Framework: container IoC e beans](https://docs.spring.io/spring-framework/reference/core/beans.html)
+- [Spring Framework: anotação @Bean](https://docs.spring.io/spring-framework/reference/core/beans/java/bean-annotation.html)
+- [Spring Framework: injeção de dependência](https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html)
+- [Spring Web MVC (@Controller, @GetMapping, @PostMapping)](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+- [Spring Framework: @Transactional](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html)
+
+### Persistência (JPA, Hibernate, Spring Data)
+
+- [Jakarta Persistence 3.2 (especificação JPA)](https://jakarta.ee/specifications/persistence/3.2/)
+- [Documentação de referência do Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/)
+- [Spring Data JPA: consultas pelo nome do método (query methods)](https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html)
+- [Hibernate ORM: documentação](https://hibernate.org/orm/documentation/)
+- [Hibernate ORM: guia do usuário](https://docs.jboss.org/hibernate/orm/current/userguide/html_single/Hibernate_User_Guide.html)
+
+### Banco de dados (MySQL)
+
+- [MySQL 8.0 Reference Manual](https://dev.mysql.com/doc/refman/8.0/en/)
+- [MySQL: CREATE TABLE](https://dev.mysql.com/doc/refman/8.0/en/create-table.html)
+- [MySQL: restrições de chave estrangeira (FOREIGN KEY)](https://dev.mysql.com/doc/refman/8.0/en/create-table-foreign-keys.html)
+- [MySQL Connector/J (driver JDBC)](https://dev.mysql.com/doc/connector-j/en/)
+- [MySQL Workbench: manual](https://dev.mysql.com/doc/workbench/en/)
+- [MySQL Workbench: criando uma conexão](https://dev.mysql.com/doc/workbench/en/wb-getting-started-tutorial-create-connection.html)
+
+### Telas e front-end
+
+- [Thymeleaf: documentação](https://www.thymeleaf.org/documentation.html)
+- [Tutorial: Using Thymeleaf](https://www.thymeleaf.org/doc/tutorials/3.1/usingthymeleaf.html)
+- [Tutorial: Thymeleaf + Spring](https://www.thymeleaf.org/doc/tutorials/3.1/thymeleafspring.html)
+- [Bootstrap 5.3](https://getbootstrap.com/docs/5.3/getting-started/introduction/)
+- [Bootstrap Icons](https://icons.getbootstrap.com/)
+- [MDN: expressões regulares em JavaScript](https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide/Regular_expressions)
+
+### Segurança e Java
+
+- [Spring Security: armazenamento de senhas (BCrypt)](https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html)
+- [Java 21: API](https://docs.oracle.com/en/java/javase/21/docs/api/)
+- [Java 21: java.util.regex.Pattern](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/regex/Pattern.html)
+- [Apache Maven Wrapper](https://maven.apache.org/tools/wrapper/)
+
+### Bibliografia da disciplina
+
+- WAZLAWICK, Raul Sidnei. *Análise e Projeto de Sistemas de Informação Orientados a Objetos*. Capítulo 2 (requisitos).
+- PUGA, Sandra; FRANÇA, Edson; GOYA, Milton. *Banco de Dados: Implementação em SQL, PL/SQL e Oracle 11g*. Capítulo 6 (dicionário de dados).
+
 ## Requisitos do sistema
 
 Requisitos formatados conforme Wazlawick (Cap. 2). Os requisitos funcionais são **evidentes** (executados com conhecimento do usuário) ou **ocultos** (executados pelo sistema sem conhecimento explícito do usuário). Cada um traz seus requisitos não funcionais, com categoria e classificação **Permanente** (obrigatório) ou **Desejável**.
@@ -237,182 +416,3 @@ Versão formatada: [docs/Requisitos.pdf](docs/Requisitos.pdf) · Matriz de rastr
 | RNF03 – Interface responsiva | As telas utilizam Bootstrap 5 e adaptam-se a diferentes tamanhos de tela. | Interface |
 | RNF04 – Mensagens | Toda operação deve exibir mensagem de sucesso ou de erro clara ao usuário. | Interface |
 | RNF05 – Transações | Operações de gravação são executadas em transações, garantindo consistência dos dados. | Tolerância a falhas |
-
-## Pré-requisitos para rodar
-
-| Programa | Versão | Observação |
-|---|---|---|
-| **Java JDK** | 21 |
-| **MySQL Server** | 8.x | Usuário `root` com senha `root` (ou ajuste o `application.properties`) |
-| MySQL Workbench | qualquer | Opcional, só para rodar os scripts SQL com mais facilidade |
-
-> **Não é preciso instalar o Maven**: o projeto já vem com o Maven Wrapper (`mvnw` / `mvnw.cmd`),
-> que baixa tudo sozinho na primeira execução.
-
-## Passo a passo para rodar o projeto
-
-### 1. Criar o banco de dados
-
-Rode os scripts da pasta `querys/` **nesta ordem**, no MySQL Workbench ou no terminal:
-
-1. `create_database.sql` — cria o banco `sistema_receitas`
-2. `create_tables.sql` — cria as tabelas
-3. `inserts.sql` — insere os dados de exemplo (usuários, receitas, ingredientes etc.)
-
-Pelo terminal:
-
-```bash
-mysql -u root -p < querys/create_database.sql
-mysql -u root -p sistema_receitas < querys/create_tables.sql
-mysql -u root -p sistema_receitas < querys/inserts.sql
-```
-
-### 2. Conexão com o banco
-
-Arquivo `src/main/resources/application.properties`:
-
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/sistema_receitas
-spring.datasource.username=root
-spring.datasource.password=root
-```
-
-### 3. Rodar a aplicação
-
-Na pasta do projeto (onde está o `pom.xml`):
-
-**Windows (PowerShell ou CMD):**
-
-```powershell
-.\mvnw.cmd spring-boot:run
-```
-
-**Linux / macOS:**
-
-```bash
-./mvnw spring-boot:run
-```
-
-**http://localhost:8080**
-
-### 4. Entrar no sistema
-
-Crie uma conta em **Criar nova conta** ou use um dos usuários de exemplo do `inserts.sql`, por exemplo:
-
-- **E-mail:** `ana.silva1@email.com`
-- **Senha:** `senha_001`
-
-> As senhas do `inserts.sql` estão em texto puro. Ao iniciar, a aplicação criptografa
-> automaticamente (BCrypt) as senhas que ainda não estão criptografadas.
-
-## Como compilar / gerar o .jar
-
-```powershell
-# só compilar
-.\mvnw.cmd compile
-
-# gerar o .jar em target/ (os testes precisam do MySQL rodando; para pular: -DskipTests)
-.\mvnw.cmd clean package -DskipTests
-
-# rodar o .jar gerado
-java -jar target/sistema-receitas-0.0.1-SNAPSHOT.jar
-```
-
-## Estrutura do projeto
-
-```
-sistema-receitas/
-├── docs/                           Requisitos e matriz de rastreabilidade (.docx/.pdf)
-├── querys/                         Scripts SQL
-│   ├── create_database.sql         Cria o banco
-│   ├── create_tables.sql           Cria as tabelas (DDL)
-│   └── inserts.sql                 Dados de exemplo
-├── src/main/java/br/ufes/
-│   ├── SistemaReceitasApplication.java   Classe principal (inicia o Spring Boot)
-│   ├── controller/                 Controllers: recebem as requisições e escolhem a tela
-│   ├── model/                      Um pacote por módulo (usuario, receita, livroreceita,
-│   │   └── <modulo>/               ingrediente, tag, tipoprato, unidademedida, ...)
-│   │       ├── I<X>Service.java    Interface do serviço (regras de negócio)
-│   │       ├── <X>DTO.java         Objeto usado entre controller e telas
-│   │       └── internal/
-│   │           ├── <X>.java        Entidade JPA (mapeia a tabela)
-│   │           └── <X>ServiceImpl.java   Implementação das regras e validações
-│   └── repository/                 Interfaces Spring Data JPA (acesso ao banco)
-├── src/main/resources/
-│   ├── application.properties      Configuração (banco, upload)
-│   ├── templates/                  Telas HTML (Thymeleaf), uma pasta por módulo
-│   └── static/assets/css/          Estilos (home.css, acesso.css)
-├── uploads/avatars/                Fotos de perfil enviadas (criada automaticamente)
-├── pom.xml                         Dependências (Maven)
-└── mvnw / mvnw.cmd                 Maven Wrapper
-```
-
-### Tecnologias
-
-- **Java 21** + **Spring Boot 4** (Spring MVC, Spring Data JPA / Hibernate)
-- **Thymeleaf** para as telas
-- **MySQL 8**
-- **Bootstrap 5** e **Bootstrap Icons** (via CDN)
-- **BCrypt** (spring-security-crypto) para as senhas
-- **HTML** 
-- **CSS**
-
-## Documentação do projeto
-
-- [Requisitos](docs/Requisitos.pdf) 
-- [Matriz de Rastreabilidade] (docs/Matriz de Rastreabilidade.pdf)
-- [Dicionaário de Dados] (docs/Dicionário de dados.pdf)
-
-## Referências
-
-### Spring Boot e Spring Framework
-
-- [Spring Initializr](https://start.spring.io/): geração do projeto inicial
-- [Documentação de referência do Spring Boot](https://docs.spring.io/spring-boot/reference/)
-- [Spring Boot: acesso a bancos SQL](https://docs.spring.io/spring-boot/reference/data/sql.html)
-- [Spring Boot: lista de propriedades do application.properties](https://docs.spring.io/spring-boot/appendix/application-properties/index.html)
-- [Guia: Accessing data with MySQL](https://spring.io/guides/gs/accessing-data-mysql)
-- [Guia: Serving Web Content with Spring MVC](https://spring.io/guides/gs/serving-web-content)
-- [Spring Framework: container IoC e beans](https://docs.spring.io/spring-framework/reference/core/beans.html)
-- [Spring Framework: anotação @Bean](https://docs.spring.io/spring-framework/reference/core/beans/java/bean-annotation.html)
-- [Spring Framework: injeção de dependência](https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html)
-- [Spring Web MVC (@Controller, @GetMapping, @PostMapping)](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
-- [Spring Framework: @Transactional](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html)
-
-### Persistência (JPA, Hibernate, Spring Data)
-
-- [Jakarta Persistence 3.2 (especificação JPA)](https://jakarta.ee/specifications/persistence/3.2/)
-- [Documentação de referência do Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/)
-- [Spring Data JPA: consultas pelo nome do método (query methods)](https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html)
-- [Hibernate ORM: documentação](https://hibernate.org/orm/documentation/)
-- [Hibernate ORM: guia do usuário](https://docs.jboss.org/hibernate/orm/current/userguide/html_single/Hibernate_User_Guide.html)
-
-### Banco de dados (MySQL)
-
-- [MySQL 8.0 Reference Manual](https://dev.mysql.com/doc/refman/8.0/en/)
-- [MySQL: CREATE TABLE](https://dev.mysql.com/doc/refman/8.0/en/create-table.html)
-- [MySQL: restrições de chave estrangeira (FOREIGN KEY)](https://dev.mysql.com/doc/refman/8.0/en/create-table-foreign-keys.html)
-- [MySQL Connector/J (driver JDBC)](https://dev.mysql.com/doc/connector-j/en/)
-- [MySQL Workbench: manual](https://dev.mysql.com/doc/workbench/en/)
-- [MySQL Workbench: criando uma conexão](https://dev.mysql.com/doc/workbench/en/wb-getting-started-tutorial-create-connection.html)
-
-### Telas e front-end
-
-- [Thymeleaf: documentação](https://www.thymeleaf.org/documentation.html)
-- [Tutorial: Using Thymeleaf](https://www.thymeleaf.org/doc/tutorials/3.1/usingthymeleaf.html)
-- [Tutorial: Thymeleaf + Spring](https://www.thymeleaf.org/doc/tutorials/3.1/thymeleafspring.html)
-- [Bootstrap 5.3](https://getbootstrap.com/docs/5.3/getting-started/introduction/)
-- [Bootstrap Icons](https://icons.getbootstrap.com/)
-- [MDN: expressões regulares em JavaScript](https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide/Regular_expressions)
-
-### Segurança e Java
-
-- [Spring Security: armazenamento de senhas (BCrypt)](https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html)
-- [Java 21: API](https://docs.oracle.com/en/java/javase/21/docs/api/)
-- [Java 21: java.util.regex.Pattern](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/regex/Pattern.html)
-- [Apache Maven Wrapper](https://maven.apache.org/tools/wrapper/)
-
-### Bibliografia da disciplina
-
-- WAZLAWICK, Raul Sidnei. *Análise e Projeto de Sistemas de Informação Orientados a Objetos*. Capítulo 2 (requisitos).
-- PUGA, Sandra; FRANÇA, Edson; GOYA, Milton. *Banco de Dados: Implementação em SQL, PL/SQL e Oracle 11g*. Capítulo 6 (dicionário de dados).
