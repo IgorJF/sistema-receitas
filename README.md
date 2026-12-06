@@ -137,8 +137,8 @@ sistema-receitas/
 ## Documentação do projeto
 
 - [Requisitos](docs/Requisitos.pdf) 
-- [Matriz de Rastreabilidade] (docs/Matriz de Rastreabilidade.pdf)
-- [Dicionaário de Dados] (docs/Dicionário de dados.pdf)
+- [Matriz de Rastreabilidade](https://github.com/IgorJF/sistema-receitas/blob/main/docs/Matriz%20de%20Rastreabilidade.pdf)
+- [Dicionaário de Dados](https://github.com/IgorJF/sistema-receitas/blob/main/docs/Dicion%C3%A1rio%20de%20dados.pdf)
 
 ## Referências
 
