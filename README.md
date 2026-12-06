@@ -356,3 +356,63 @@ sistema-receitas/
 - **BCrypt** (spring-security-crypto) para as senhas
 - **HTML** 
 - **CSS**
+
+## Documentação do projeto
+
+- [Requisitos](docs/Requisitos.pdf) 
+- [Matriz de Rastreabilidade] (docs/Matriz de Rastreabilidade.pdf)
+- [Dicionaário de Dados] (docs/Dicionário de dados.pdf)
+
+## Referências
+
+### Spring Boot e Spring Framework
+
+- [Spring Initializr](https://start.spring.io/): geração do projeto inicial
+- [Documentação de referência do Spring Boot](https://docs.spring.io/spring-boot/reference/)
+- [Spring Boot: acesso a bancos SQL](https://docs.spring.io/spring-boot/reference/data/sql.html)
+- [Spring Boot: lista de propriedades do application.properties](https://docs.spring.io/spring-boot/appendix/application-properties/index.html)
+- [Guia: Accessing data with MySQL](https://spring.io/guides/gs/accessing-data-mysql)
+- [Guia: Serving Web Content with Spring MVC](https://spring.io/guides/gs/serving-web-content)
+- [Spring Framework: container IoC e beans](https://docs.spring.io/spring-framework/reference/core/beans.html)
+- [Spring Framework: anotação @Bean](https://docs.spring.io/spring-framework/reference/core/beans/java/bean-annotation.html)
+- [Spring Framework: injeção de dependência](https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html)
+- [Spring Web MVC (@Controller, @GetMapping, @PostMapping)](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+- [Spring Framework: @Transactional](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html)
+
+### Persistência (JPA, Hibernate, Spring Data)
+
+- [Jakarta Persistence 3.2 (especificação JPA)](https://jakarta.ee/specifications/persistence/3.2/)
+- [Documentação de referência do Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/)
+- [Spring Data JPA: consultas pelo nome do método (query methods)](https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html)
+- [Hibernate ORM: documentação](https://hibernate.org/orm/documentation/)
+- [Hibernate ORM: guia do usuário](https://docs.jboss.org/hibernate/orm/current/userguide/html_single/Hibernate_User_Guide.html)
+
+### Banco de dados (MySQL)
+
+- [MySQL 8.0 Reference Manual](https://dev.mysql.com/doc/refman/8.0/en/)
+- [MySQL: CREATE TABLE](https://dev.mysql.com/doc/refman/8.0/en/create-table.html)
+- [MySQL: restrições de chave estrangeira (FOREIGN KEY)](https://dev.mysql.com/doc/refman/8.0/en/create-table-foreign-keys.html)
+- [MySQL Connector/J (driver JDBC)](https://dev.mysql.com/doc/connector-j/en/)
+- [MySQL Workbench: manual](https://dev.mysql.com/doc/workbench/en/)
+- [MySQL Workbench: criando uma conexão](https://dev.mysql.com/doc/workbench/en/wb-getting-started-tutorial-create-connection.html)
+
+### Telas e front-end
+
+- [Thymeleaf: documentação](https://www.thymeleaf.org/documentation.html)
+- [Tutorial: Using Thymeleaf](https://www.thymeleaf.org/doc/tutorials/3.1/usingthymeleaf.html)
+- [Tutorial: Thymeleaf + Spring](https://www.thymeleaf.org/doc/tutorials/3.1/thymeleafspring.html)
+- [Bootstrap 5.3](https://getbootstrap.com/docs/5.3/getting-started/introduction/)
+- [Bootstrap Icons](https://icons.getbootstrap.com/)
+- [MDN: expressões regulares em JavaScript](https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide/Regular_expressions)
+
+### Segurança e Java
+
+- [Spring Security: armazenamento de senhas (BCrypt)](https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html)
+- [Java 21: API](https://docs.oracle.com/en/java/javase/21/docs/api/)
+- [Java 21: java.util.regex.Pattern](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/regex/Pattern.html)
+- [Apache Maven Wrapper](https://maven.apache.org/tools/wrapper/)
+
+### Bibliografia da disciplina
+
+- WAZLAWICK, Raul Sidnei. *Análise e Projeto de Sistemas de Informação Orientados a Objetos*. Capítulo 2 (requisitos).
+- PUGA, Sandra; FRANÇA, Edson; GOYA, Milton. *Banco de Dados: Implementação em SQL, PL/SQL e Oracle 11g*. Capítulo 6 (dicionário de dados).
