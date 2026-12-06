@@ -1,6 +1,6 @@
 -- 1. USUARIO
 CREATE TABLE usuario (
-    idUsuario INTEGER AUTO_INCREMENT,
+    idUsuario INTEGER NOT NULL AUTO_INCREMENT,
     nomeUsuario VARCHAR(120) NOT NULL,
     emailUsuario VARCHAR(180) NOT NULL,
     senhaUsuario VARCHAR(255) NOT NULL,
@@ -13,7 +13,7 @@ CREATE TABLE usuario (
 
 -- 2. TIPO_PRATO
 CREATE TABLE tipo_prato (
-    idTipoPrato INTEGER AUTO_INCREMENT,
+    idTipoPrato INTEGER NOT NULL AUTO_INCREMENT,
     idDono INTEGER NULL,
     nomeTipoPrato VARCHAR(60) NOT NULL,
 
@@ -27,7 +27,7 @@ CREATE TABLE tipo_prato (
 
 -- 3. RECEITA
 CREATE TABLE receita (
-    idReceita INTEGER AUTO_INCREMENT,
+    idReceita INTEGER NOT NULL AUTO_INCREMENT,
     idAutor INTEGER NOT NULL,
     idTipoPrato INTEGER NOT NULL,
     tituloReceita VARCHAR(150) NOT NULL,
@@ -51,7 +51,7 @@ CREATE TABLE receita (
 
 -- 4. LIVRO_RECEITA
 CREATE TABLE livro_receita (
-    idLivro INTEGER AUTO_INCREMENT,
+    idLivro INTEGER NOT NULL AUTO_INCREMENT,
     idDono INTEGER NOT NULL,
     nomeLivro VARCHAR(120) NOT NULL,
     descricaoLivro TEXT,
@@ -67,7 +67,7 @@ CREATE TABLE livro_receita (
 
 -- 5. TAG
 CREATE TABLE tag (
-    idTag INTEGER AUTO_INCREMENT,
+    idTag INTEGER NOT NULL AUTO_INCREMENT,
     idDono INTEGER NULL,
     nomeTag VARCHAR(50) NOT NULL,
 
@@ -99,7 +99,7 @@ CREATE TABLE receita_tag (
 
 -- 7. CATEGORIA_INGREDIENTE
 CREATE TABLE categoria_ingrediente (
-    idCategoria INTEGER AUTO_INCREMENT,
+    idCategoria INTEGER NOT NULL AUTO_INCREMENT,
     idDono INTEGER NULL,
     nomeCategoria VARCHAR(60) NOT NULL,
 
@@ -113,7 +113,7 @@ CREATE TABLE categoria_ingrediente (
 
 -- 8. INGREDIENTE
 CREATE TABLE ingrediente (
-    idIngrediente INTEGER AUTO_INCREMENT,
+    idIngrediente INTEGER NOT NULL AUTO_INCREMENT,
     idCategoria INTEGER,
     idDono INTEGER NULL,
     nomeIngrediente VARCHAR(100) NOT NULL,
@@ -131,7 +131,7 @@ CREATE TABLE ingrediente (
 
 -- 9. UNIDADE_MEDIDA
 CREATE TABLE unidade_medida (
-    idUnidade INTEGER AUTO_INCREMENT,
+    idUnidade INTEGER NOT NULL AUTO_INCREMENT,
     idDono INTEGER NULL,
     nomeUnidade VARCHAR(40) NOT NULL,
     siglaUnidade VARCHAR(15) NOT NULL,
@@ -146,7 +146,7 @@ CREATE TABLE unidade_medida (
 
 -- 10. RECEITA_INGREDIENTE
 CREATE TABLE receita_ingrediente (
-    idReceitaIngrediente INTEGER AUTO_INCREMENT,
+    idReceitaIngrediente INTEGER NOT NULL AUTO_INCREMENT,
     idReceita INTEGER NOT NULL,
     idIngrediente INTEGER NOT NULL,
     idUnidade INTEGER NOT NULL,
