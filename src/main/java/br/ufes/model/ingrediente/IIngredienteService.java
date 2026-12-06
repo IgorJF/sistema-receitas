@@ -11,5 +11,5 @@ public interface IIngredienteService {
     IngredienteDTO salvar(IngredienteDTO dto, Long idDono);
     IngredienteDTO atualizar(IngredienteDTO dto, Long idDono);
     void excluir(Long idIngrediente, Long idDono);
-    long contarUsoEmReceitas(Long idIngrediente);
+    long contarUsoEmReceitas(Long idIngrediente, Long idUsuario);
 }

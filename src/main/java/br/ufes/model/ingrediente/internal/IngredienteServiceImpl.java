@@ -7,9 +7,9 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.ufes.model.categoriaingrediente.internal.CategoriaIngrediente;
 import br.ufes.model.ingrediente.IIngredienteService;
 import br.ufes.model.ingrediente.IngredienteDTO;
-import br.ufes.model.categoriaingrediente.internal.CategoriaIngrediente;
 import br.ufes.model.usuario.internal.Usuario;
 import br.ufes.repository.ICategoriaIngredienteRepository;
 import br.ufes.repository.IIngredienteRepository;
@@ -148,9 +148,11 @@ public class IngredienteServiceImpl implements IIngredienteService {
 
     @Override
     @Transactional(readOnly = true)
-    public long contarUsoEmReceitas(Long idIngrediente) {
+    public long contarUsoEmReceitas(Long idIngrediente, Long idUsuario) {
 
-        return receitaIngredienteRepository.countByIngredienteIdIngrediente(idIngrediente);
+        return receitaIngredienteRepository
+                .countByIngredienteIdIngredienteAndReceitaAutorIdUsuario(
+                        idIngrediente, idUsuario);
     }
 
     private void validar(IngredienteDTO dto, Long idDono) {

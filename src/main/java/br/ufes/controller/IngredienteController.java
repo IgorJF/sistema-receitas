@@ -67,10 +67,14 @@ public class IngredienteController {
         int qtdMeus = 0;
 
         for (IngredienteDTO ingrediente : ingredientes) {
+
+            usoEmReceitas.put(
+                    ingrediente.getIdIngrediente(),
+                    ingredienteService.contarUsoEmReceitas(
+                            ingrediente.getIdIngrediente(),
+                            logado.getIdUsuario()));
+
             if (logado.getIdUsuario().equals(ingrediente.getIdDono())) {
-                usoEmReceitas.put(
-                        ingrediente.getIdIngrediente(),
-                        ingredienteService.contarUsoEmReceitas(ingrediente.getIdIngrediente()));
                 qtdMeus++;
             }
         }
