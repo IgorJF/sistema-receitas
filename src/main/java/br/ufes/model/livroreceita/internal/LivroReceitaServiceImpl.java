@@ -94,9 +94,7 @@ public class LivroReceitaServiceImpl implements ILivroReceitaService {
         livro.setUrlCapa(dto.getUrlCapa());
 
         if (dto.getReceitaIds() != null) {
-
-            List<Receita> receitas = receitaRepository.findAllById(dto.getReceitaIds());
-            livro.setReceitas(receitas);
+            livro.setReceitas(carregarReceitasDoDono(dto.getReceitaIds(), livro.getDono()));
         }
 
         LivroReceita salvo = livroRepository.save(livro);
@@ -123,9 +121,7 @@ public class LivroReceitaServiceImpl implements ILivroReceitaService {
         livro.setUrlCapa(dto.getUrlCapa());
 
         if (dto.getReceitaIds() != null) {
-
-            List<Receita> receitas = receitaRepository.findAllById(dto.getReceitaIds());
-            livro.setReceitas(receitas);
+            livro.setReceitas(carregarReceitasDoDono(dto.getReceitaIds(), livro.getDono()));
         }
 
         LivroReceita atualizado = livroRepository.save(livro);
@@ -163,6 +159,8 @@ public class LivroReceitaServiceImpl implements ILivroReceitaService {
         }
 
         LivroReceita livro = livroOpt.get();
+
+        verificarDono(receitaOpt.get(), livro.getDono());
 
         boolean jaAdicionada = false;
 
@@ -208,6 +206,35 @@ public class LivroReceitaServiceImpl implements ILivroReceitaService {
 
         livro.getReceitas().remove(receitaRemover);
         livroRepository.save(livro);
+    }
+
+    // Carrega as receitas informadas garantindo que todas existem e pertencem ao dono do livro
+    private List<Receita> carregarReceitasDoDono(List<Long> receitaIds, Usuario dono) {
+
+        List<Long> idsUnicos = receitaIds.stream()
+                .filter(id -> id != null)
+                .distinct()
+                .toList();
+
+        List<Receita> receitas = receitaRepository.findAllById(idsUnicos);
+
+        if (receitas.size() != idsUnicos.size()) {
+            throw new IllegalArgumentException("Receita não encontrada.");
+        }
+
+        for (Receita receita : receitas) {
+            verificarDono(receita, dono);
+        }
+
+        return new ArrayList<>(receitas);
+    }
+
+    private void verificarDono(Receita receita, Usuario dono) {
+
+        if (!receita.getAutor().getIdUsuario().equals(dono.getIdUsuario())) {
+            throw new IllegalArgumentException(
+                    "Você não pode adicionar esta receita ao livro.");
+        }
     }
 
     private void validar(LivroReceitaDTO dto) {
